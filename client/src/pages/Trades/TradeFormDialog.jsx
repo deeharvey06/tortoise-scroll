@@ -5,6 +5,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
+import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
@@ -12,6 +13,8 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
+import Alert from '@mui/material/Alert';
+import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import * as strategyApi from '@/services/strategyService';
 import * as playbookApi from '@/services/playbookService';
 
@@ -23,6 +26,24 @@ const SESSIONS = [
   'power-hour',
   'after-hours',
   'unspecified',
+];
+
+const SCREENSHOT_PHASES = [
+  {
+    value: 'before-entry',
+    label: 'Before entry',
+    description: 'Market context and setup before the outcome is known.',
+  },
+  {
+    value: 'after-exit',
+    label: 'After exit',
+    description: 'Entry, stop, exit, and subsequent price action.',
+  },
+  {
+    value: 'missed-setup',
+    label: 'Missed setup',
+    description: 'Context, setup, intended entry, why missed, and aftermath.',
+  },
 ];
 
 function toLocalInputValue(isoString) {
@@ -45,10 +66,13 @@ const emptyDefaults = {
   entryTime: '',
   exitTime: '',
   stopLoss: '',
+  takeProfit: '',
   riskAmount: '',
   fees: '0',
   commission: '0',
   setup: '',
+  location: '',
+  signalBar: '',
   strategy: '',
   playbook: '',
   session: 'unspecified',
@@ -64,14 +88,17 @@ export default function TradeFormDialog({
   accounts,
   initialTrade,
 }) {
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, watch } = useForm({
     defaultValues: emptyDefaults,
   });
+  const exitTime = watch('exitTime');
   const [strategies, setStrategies] = useState([]);
   const [playbooks, setPlaybooks] = useState([]);
+  const [pendingScreenshots, setPendingScreenshots] = useState([]);
 
   useEffect(() => {
     if (!open) return;
+    setPendingScreenshots([]);
     strategyApi
       .fetchStrategies()
       .then(setStrategies)
@@ -96,10 +123,13 @@ export default function TradeFormDialog({
         entryTime: toLocalInputValue(initialTrade.entryTime),
         exitTime: toLocalInputValue(initialTrade.exitTime),
         stopLoss: initialTrade.stopLoss ?? '',
+        takeProfit: initialTrade.takeProfit ?? '',
         riskAmount: initialTrade.riskAmount ?? '',
         fees: initialTrade.fees ?? '0',
         commission: initialTrade.commission ?? '0',
         setup: initialTrade.setup || '',
+        location: initialTrade.location || '',
+        signalBar: initialTrade.signalBar || '',
         strategy: initialTrade.strategy || '',
         playbook: initialTrade.playbook || '',
         session: initialTrade.session || 'unspecified',
@@ -128,10 +158,13 @@ export default function TradeFormDialog({
         ? new Date(values.exitTime).toISOString()
         : null,
       stopLoss: values.stopLoss === '' ? null : Number(values.stopLoss),
+      takeProfit: values.takeProfit === '' ? null : Number(values.takeProfit),
       riskAmount: values.riskAmount === '' ? null : Number(values.riskAmount),
       fees: Number(values.fees || 0),
       commission: Number(values.commission || 0),
       setup: values.setup,
+      location: values.location,
+      signalBar: values.signalBar,
       strategy: values.strategy || null,
       playbook: values.playbook || null,
       session: values.session,
@@ -142,7 +175,15 @@ export default function TradeFormDialog({
         .filter(Boolean),
       followedPlan: values.followedPlan,
     };
-    onSubmit(payload);
+    onSubmit(payload, pendingScreenshots);
+  };
+
+  const queueScreenshot = (phase, file) => {
+    if (!file) return;
+    setPendingScreenshots((current) => [
+      ...current,
+      { phase, file, caption: SCREENSHOT_PHASES.find((item) => item.value === phase)?.label || phase },
+    ]);
   };
 
   return (
@@ -150,7 +191,12 @@ export default function TradeFormDialog({
       <DialogTitle>{initialTrade ? 'Edit trade' : 'New trade'}</DialogTitle>
       <form onSubmit={handleSubmit(submit)}>
         <DialogContent dividers>
-          <Grid container spacing={2}>
+          <Grid container columnSpacing={2} rowSpacing={3}>
+            <Grid item xs={12}>
+              <Typography variant='overline' color='text.secondary'>
+                Trade identity
+              </Typography>
+            </Grid>
             <Grid item xs={6}>
               <Controller
                 name='accountId'
@@ -174,6 +220,7 @@ export default function TradeFormDialog({
                 )}
               />
             </Grid>
+
             <Grid item xs={6}>
               <Controller
                 name='symbol'
@@ -190,6 +237,13 @@ export default function TradeFormDialog({
                   />
                 )}
               />
+            </Grid>
+
+            <Grid item xs={12}>
+              <Divider sx={{ mt: 1 }} />
+              <Typography variant='overline' color='text.secondary'>
+                Execution and risk
+              </Typography>
             </Grid>
 
             <Grid item xs={4}>
@@ -354,6 +408,22 @@ export default function TradeFormDialog({
             </Grid>
             <Grid item xs={4}>
               <Controller
+                name='takeProfit'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type='number'
+                    label='Target'
+                    fullWidth
+                    size='small'
+                    inputProps={{ step: 'any' }}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <Controller
                 name='session'
                 control={control}
                 render={({ field }) => (
@@ -406,6 +476,12 @@ export default function TradeFormDialog({
                 )}
               />
             </Grid>
+            <Grid item xs={12}>
+              <Divider sx={{ mt: 1 }} />
+              <Typography variant='overline' color='text.secondary'>
+                Setup and classification
+              </Typography>
+            </Grid>
             <Grid item xs={4}>
               <Controller
                 name='setup'
@@ -417,6 +493,29 @@ export default function TradeFormDialog({
                     fullWidth
                     size='small'
                     placeholder='Breakout'
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <Controller
+                name='location'
+                control={control}
+                render={({ field }) => (
+                  <TextField {...field} label='Location' fullWidth size='small' />
+                )}
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <Controller
+                name='signalBar'
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    label='Signal bar'
+                    fullWidth
+                    size='small'
                   />
                 )}
               />
@@ -482,6 +581,79 @@ export default function TradeFormDialog({
                 )}
               />
             </Grid>
+
+            <Grid item xs={12}>
+              <Divider sx={{ mt: 1 }} />
+              <Typography variant='overline' color='text.secondary'>
+                Screenshot requirements
+              </Typography>
+              <Alert severity='info' sx={{ mt: 1 }}>
+                Add at least Before entry and After exit. Use Missed setup when the trade was not taken.
+              </Alert>
+            </Grid>
+            {SCREENSHOT_PHASES.map((phase) => (
+              <Grid item xs={12} md={4} key={phase.value}>
+                <Button
+                  component='label'
+                  variant='outlined'
+                  fullWidth
+                  disabled={phase.value === 'after-exit' && !exitTime}
+                >
+                  {phase.label}
+                  <input
+                    type='file'
+                    hidden
+                    accept='image/*'
+                    onChange={(event) => {
+                      queueScreenshot(phase.value, event.target.files?.[0]);
+                      event.target.value = '';
+                    }}
+                  />
+                </Button>
+                <Typography variant='caption' color='text.secondary'>
+                  {phase.description}
+                </Typography>
+              </Grid>
+            ))}
+            {!!pendingScreenshots.length && (
+              <Grid item xs={12}>
+                <Box sx={{ display: 'grid', gap: 1 }}>
+                  {pendingScreenshots.map((screenshot, index) => (
+                    <Box
+                      key={`${screenshot.phase}-${screenshot.file.name}-${index}`}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 1,
+                        px: 1.5,
+                        py: 0.75,
+                        border: 1,
+                        borderColor: 'divider',
+                        borderRadius: 1,
+                      }}
+                    >
+                      <Typography variant='body2' noWrap>
+                        <strong>{SCREENSHOT_PHASES.find((phase) => phase.value === screenshot.phase)?.label}</strong>{' '}
+                        {screenshot.file.name}
+                      </Typography>
+                      <Button
+                        size='small'
+                        color='inherit'
+                        startIcon={<DeleteIcon />}
+                        onClick={() =>
+                          setPendingScreenshots((current) =>
+                            current.filter((_, itemIndex) => itemIndex !== index)
+                          )
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </Box>
+                  ))}
+                </Box>
+              </Grid>
+            )}
 
             <Grid item xs={12}>
               <Controller

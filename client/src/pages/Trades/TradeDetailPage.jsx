@@ -58,6 +58,22 @@ const MISTAKES = [
 
 const EMOTIONS = ['Calm', 'Confident', 'Fear', 'Frustrated', 'Revenge', 'FOMO'];
 
+const SCREENSHOT_PHASES = {
+  'before-entry': {
+    label: 'Before entry',
+    description: 'Market context and setup before the outcome is known.',
+  },
+  'after-exit': {
+    label: 'After exit',
+    description: 'Completed trade: entry, stop, exit, and subsequent price action.',
+  },
+  'missed-setup': {
+    label: 'Missed setup',
+    description:
+      'Context, setup, intended entry, why it was missed, and what happened afterward.',
+  },
+};
+
 const money = (value) =>
   value == null ? '—' : `${value < 0 ? '-' : ''}$${Math.abs(value).toFixed(2)}`;
 
@@ -105,11 +121,16 @@ function TradeDetail({ id }) {
     entryReason: '',
     exitReason: '',
     marketCondition: '',
+    location: '',
+    signalBar: '',
+    management: '',
+    lessonsLearned: '',
     mistake: [],
     emotion: [],
     confidence: null,
     followedPlan: null,
     followedRules: null,
+    ruleViolation: null,
     missedOpportunity: false,
     tags: [],
   });
@@ -126,11 +147,16 @@ function TradeDetail({ id }) {
         entryReason: value.entryReason || '',
         exitReason: value.exitReason || '',
         marketCondition: value.marketCondition || '',
+        location: value.location || '',
+        signalBar: value.signalBar || '',
+        management: value.management || '',
+        lessonsLearned: value.lessonsLearned || '',
         mistake: value.mistake || [],
         emotion: value.emotion || [],
         confidence: value.confidence || null,
         followedPlan: value.followedPlan,
         followedRules: value.followedRules,
+        ruleViolation: value.ruleViolation,
         missedOpportunity: !!value.missedOpportunity,
         tags: value.tags || [],
       });
@@ -173,10 +199,15 @@ function TradeDetail({ id }) {
     }
   };
 
-  const upload = async (file) => {
+  const upload = async (file, phase) => {
     if (!file) return;
     try {
-      const updated = await tradeApi.uploadScreenshot(id, file);
+      const updated = await tradeApi.uploadScreenshot(
+        id,
+        file,
+        phase,
+        SCREENSHOT_PHASES[phase]?.label || ''
+      );
       setTrade((previous) => ({ ...updated, labels: previous?.labels }));
     } catch (err) {
       setError(
@@ -216,6 +247,23 @@ function TradeDetail({ id }) {
   if (loading && !trade) return <LoadingState label='Loading trade record…' />;
   if (error && !trade) return <ErrorState message={error} onRetry={load} />;
   if (!trade) return null;
+
+  const screenshotRequirements =
+    trade.screenshotRequirements || {
+      required: [
+        'before-entry',
+        'after-exit',
+        ...(trade.missedOpportunity ? ['missed-setup'] : []),
+      ],
+      uploaded: (trade.screenshots || []).map((shot) => shot.phase),
+    };
+  const missingScreenshotPhases =
+    screenshotRequirements.missing ||
+    screenshotRequirements.required.filter(
+      (phase) => !screenshotRequirements.uploaded.includes(phase)
+    );
+  const screenshotsComplete =
+    screenshotRequirements.complete ?? (missingScreenshotPhases.length === 0);
 
   return (
     <Box sx={{ maxWidth: 1280, mx: 'auto' }}>
@@ -429,6 +477,12 @@ function TradeDetail({ id }) {
                 <DataPoint label='Session'>{trade.session || '—'}</DataPoint>
               </Grid>
               <Grid item xs={6}>
+                <DataPoint label='Location'>{trade.location || '—'}</DataPoint>
+              </Grid>
+              <Grid item xs={6}>
+                <DataPoint label='Signal bar'>{trade.signalBar || '—'}</DataPoint>
+              </Grid>
+              <Grid item xs={6}>
                 <DataPoint label='Asset type'>
                   {trade.assetType || '—'}
                 </DataPoint>
@@ -492,6 +546,28 @@ function TradeDetail({ id }) {
                   value={journal.marketCondition}
                   onChange={(e) =>
                     updateJournal('marketCondition', e.target.value)
+                  }
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label='Management'
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  value={journal.management}
+                  onChange={(e) => updateJournal('management', e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  label='Lesson'
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  value={journal.lessonsLearned}
+                  onChange={(e) =>
+                    updateJournal('lessonsLearned', e.target.value)
                   }
                 />
               </Grid>
@@ -608,6 +684,17 @@ function TradeDetail({ id }) {
                   <FormControlLabel
                     control={
                       <Checkbox
+                        checked={!!journal.ruleViolation}
+                        onChange={(e) =>
+                          updateJournal('ruleViolation', e.target.checked)
+                        }
+                      />
+                    }
+                    label='Rule violation'
+                  />
+                  <FormControlLabel
+                    control={
+                      <Checkbox
                         checked={!!journal.missedOpportunity}
                         onChange={(e) =>
                           updateJournal('missedOpportunity', e.target.checked)
@@ -637,24 +724,61 @@ function TradeDetail({ id }) {
         <SectionHeader
           eyebrow='Screenshots'
           title='Visual record'
-          description='Charts and execution evidence attached to this trade.'
+          description='Meet the 7.2 evidence standard for every trade.'
           actions={
-            <Button size='small' component='label' startIcon={<AddPhotoIcon />}>
-              Upload
-              <input
-                type='file'
-                hidden
-                accept='image/*'
-                onChange={(e) => upload(e.target.files?.[0])}
-              />
-            </Button>
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              {Object.entries(SCREENSHOT_PHASES).map(([phase, details]) => (
+                <Button
+                  key={phase}
+                  size='small'
+                  component='label'
+                  variant={
+                    screenshotRequirements.uploaded.includes(phase)
+                      ? 'outlined'
+                      : 'contained'
+                  }
+                  startIcon={<AddPhotoIcon />}
+                  disabled={phase === 'after-exit' && !trade.exitTime}
+                >
+                  {details.label}
+                  <input
+                    type='file'
+                    hidden
+                    accept='image/*'
+                    onChange={(e) => {
+                      upload(e.target.files?.[0], phase);
+                      e.target.value = '';
+                    }}
+                  />
+                </Button>
+              ))}
+            </Box>
           }
         />
+        <Alert
+          severity={screenshotsComplete ? 'success' : 'warning'}
+          sx={{ mb: 2 }}
+        >
+          {screenshotsComplete
+            ? 'Screenshot requirements complete.'
+            : `Missing: ${missingScreenshotPhases
+                .map((phase) => SCREENSHOT_PHASES[phase]?.label || phase)
+                .join(', ')}`}
+        </Alert>
+        <Grid container spacing={1} sx={{ mb: 2 }}>
+          {Object.entries(SCREENSHOT_PHASES).map(([phase, details]) => (
+            <Grid item xs={12} md={4} key={phase}>
+              <Typography variant='caption' color='text.secondary'>
+                <strong>{details.label}:</strong> {details.description}
+              </Typography>
+            </Grid>
+          ))}
+        </Grid>
         {!trade.screenshots?.length ? (
           <EmptyState
             compact
             title='No screenshots yet'
-            description='Upload a chart or execution screenshot to preserve the visual context.'
+            description='Upload the required before-entry and after-exit screenshots. Use missed setup for a trade you did not take.'
           />
         ) : (
           <Grid container spacing={2}>
@@ -682,11 +806,20 @@ function TradeDetail({ id }) {
                       borderColor: 'divider',
                     }}
                   />
+                  {shot.phase && shot.phase !== 'unclassified' && (
+                    <Typography
+                      variant='caption'
+                      color='primary.main'
+                      sx={{ display: 'block', px: 1.5, pt: 1 }}
+                    >
+                      {SCREENSHOT_PHASES[shot.phase]?.label || shot.phase}
+                    </Typography>
+                  )}
                   <Box sx={{ p: 1.5, display: 'flex', gap: 1 }}>
                     <TextField
                       size='small'
                       fullWidth
-                      placeholder='Caption'
+                      placeholder='Describe what this screenshot proves'
                       defaultValue={shot.caption}
                       onBlur={(e) => caption(shot._id, e.target.value)}
                     />

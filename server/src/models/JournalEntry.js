@@ -1,8 +1,32 @@
 import mongoose from 'mongoose';
 
+const chartReviewSchema = new mongoose.Schema(
+  {
+    wentWell: { type: String, default: '' },
+    wentPoorly: { type: String, default: '' },
+    bestTrade: { type: String, default: '' },
+    worstTrade: { type: String, default: '' },
+    mistakes: { type: String, default: '' },
+    followedPlan: { type: String, default: '' },
+    changeTomorrow: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
+const screenshotSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true },
+    caption: { type: String, default: '' },
+    uploadedAt: { type: Date, default: Date.now },
+  },
+  { timestamps: false }
+);
+
 const journalEntrySchema = new mongoose.Schema(
   {
     preparation: { type: mongoose.Schema.Types.Mixed, default: undefined },
+    chartReview: { type: chartReviewSchema, default: undefined },
+    screenshots: { type: [screenshotSchema], default: [] },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -21,6 +45,7 @@ const journalEntrySchema = new mongoose.Schema(
         'pre-market',
         'daily',
         'post-market',
+        'chart-review',
         'weekly',
         'monthly',
         'freeform',

@@ -6,6 +6,7 @@ import {
   tradeCreateSchema,
   tradeUpdateSchema,
 } from '../src/schemas/trade.schema.js';
+import Trade from '../src/models/Trade.js';
 
 test('loginSchema rejects empty email/password before business logic', () => {
   const result = loginSchema.safeParse({ email: '', password: '' });
@@ -23,14 +24,38 @@ test('tradeCreateSchema accepts valid trade input and normalizes symbol casing',
     exitPrice: 191.5,
     setup: 'Breakout',
     session: 'open',
+    takeProfit: 195,
+    location: 'VWAP reclaim',
+    signalBar: '5m engulfing candle',
+    management: 'Scaled out at target.',
+    lessonsLearned: 'Wait for confirmation.',
+    followedRules: true,
+    ruleViolation: false,
   });
 
   assert.equal(result.success, true);
   assert.equal(result.data.symbol, 'AAPL');
+  assert.equal(result.data.takeProfit, 195);
+  assert.equal(result.data.location, 'VWAP reclaim');
+  assert.equal(result.data.signalBar, '5m engulfing candle');
+  assert.equal(result.data.ruleViolation, false);
 });
 
 test('tradeUpdateSchema rejects invalid direction values', () => {
   const result = tradeUpdateSchema.safeParse({ direction: 'sideways' });
 
   assert.equal(result.success, false);
+});
+
+test('trade persistence includes the journal checklist fields', () => {
+  for (const field of [
+    'takeProfit',
+    'location',
+    'signalBar',
+    'management',
+    'ruleViolation',
+    'lessonsLearned',
+  ]) {
+    assert.ok(Trade.schema.path(field), `missing Trade field: ${field}`);
+  }
 });

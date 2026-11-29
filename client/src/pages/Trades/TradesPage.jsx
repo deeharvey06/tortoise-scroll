@@ -368,13 +368,24 @@ export default function TradesPage() {
     setFormOpen(true);
   };
 
-  const handleFormSubmit = async (payload) => {
+  const handleFormSubmit = async (payload, pendingScreenshots = []) => {
     try {
+      let savedTrade;
       if (editingTrade) {
-        await tradeApi.updateTrade(editingTrade._id, payload);
+        savedTrade = await tradeApi.updateTrade(editingTrade._id, payload);
         setToast('Trade updated');
       } else {
-        await tradeApi.createTrade(payload);
+        savedTrade = await tradeApi.createTrade(payload);
+      }
+      for (const screenshot of pendingScreenshots) {
+        savedTrade = await tradeApi.uploadScreenshot(
+          savedTrade._id,
+          screenshot.file,
+          screenshot.phase,
+          screenshot.caption
+        );
+      }
+      if (!editingTrade) {
         setToast('Trade created');
       }
       setFormOpen(false);

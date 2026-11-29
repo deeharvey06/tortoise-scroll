@@ -51,6 +51,7 @@ import { getConfig } from './config/index.js';
 import Trade from './models/Trade.js';
 import Strategy from './models/Strategy.js';
 import Playbook from './models/Playbook.js';
+import JournalEntry from './models/JournalEntry.js';
 
 import { EmailDelivery } from './services/email/delivery.js';
 import { createEmailProvider } from './services/email/index.js';
@@ -349,6 +350,7 @@ export function createApp(options = {}) {
       const owned = await Promise.all([
         Strategy.exists({ userId: req.user.id, 'screenshots.url': url }),
         Playbook.exists({ userId: req.user.id, 'screenshots.url': url }),
+        JournalEntry.exists({ userId: req.user.id, 'screenshots.url': url }),
       ]);
 
       if (!owned.some(Boolean))

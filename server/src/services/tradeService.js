@@ -8,6 +8,7 @@ import Strategy from '../models/Strategy.js';
 import Playbook from '../models/Playbook.js';
 import { requireOwnedReference } from '../utils/ownership.js';
 import { resolveInstrumentSpecification } from './instrumentSpecificationService.js';
+import { getScreenshotRequirements } from './screenshotRequirements.js';
 
 /**
  * Builds the persisted trade payload by merging user input with computed
@@ -145,6 +146,7 @@ export async function getTradeById(id, userId) {
   ]);
   return {
     ...trade,
+    screenshotRequirements: getScreenshotRequirements(trade),
     labels: {
       account: account?.name || null,
       strategy: strategy?.name || null,

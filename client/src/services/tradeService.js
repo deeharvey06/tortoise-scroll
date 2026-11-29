@@ -49,9 +49,10 @@ export function exportTradesUrl(params = {}) {
   return `/api/trades/export${qs ? `?${qs}` : ''}`;
 }
 
-export async function uploadScreenshot(tradeId, file, caption) {
+export async function uploadScreenshot(tradeId, file, phase, caption) {
   const form = new FormData();
   form.append('file', file);
+  if (phase) form.append('phase', phase);
   if (caption) form.append('caption', caption);
   const { data } = await api.post(`/trades/${tradeId}/screenshots`, form, {
     headers: { 'Content-Type': 'multipart/form-data' },
