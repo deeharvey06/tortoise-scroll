@@ -19,6 +19,8 @@ import Alert from '@mui/material/Alert';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
+import AddPhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
+import CircularProgress from '@mui/material/CircularProgress';
 import { format } from 'date-fns';
 
 import PageHeader from '@/components/PageHeader';
@@ -41,6 +43,7 @@ const TYPES = [
   { value: 'pre-market', label: 'Pre-Market Plan' },
   { value: 'daily', label: 'Daily Journal' },
   { value: 'post-market', label: 'Post-Market Review' },
+  { value: 'chart-review', label: 'End-of-Day Chart Review' },
   { value: 'weekly', label: 'Weekly Review' },
   { value: 'monthly', label: 'Monthly Review' },
   { value: 'freeform', label: 'Free-form Note' },
@@ -50,6 +53,7 @@ const TYPE_TONES = {
   'pre-market': 'info',
   daily: 'neutral',
   'post-market': 'warning',
+  'chart-review': 'warning',
   weekly: 'positive',
   monthly: 'positive',
   freeform: 'neutral',
@@ -97,6 +101,8 @@ export default function JournalPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [pendingScreenshots, setPendingScreenshots] = useState([]);
 
   const [form, setForm] = useState({
     type: 'daily',
@@ -146,7 +152,8 @@ export default function JournalPage() {
           content: entry.content || '',
           preparation: entry.preparation,
         });
-        setTemplateValues({});
+        setTemplateValues(entry.chartReview || {});
+        setPendingScreenshots([]);
         setDialogOpen(true);
       })
       .catch(() => {
@@ -159,7 +166,8 @@ export default function JournalPage() {
 
   const templateFieldsFor = (type) => {
     if (type === 'pre-market') return PRE_MARKET_FIELDS;
-    if (type === 'post-market') return POST_MARKET_FIELDS;
+    if (type === 'post-market' || type === 'chart-review')
+      return POST_MARKET_FIELDS;
     return null;
   };
 
@@ -173,6 +181,7 @@ export default function JournalPage() {
       content: '',
     });
     setTemplateValues(fields ? emptyTemplateValues(fields) : {});
+    setPendingScreenshots([]);
     setDialogOpen(true);
   };
 
@@ -185,7 +194,8 @@ export default function JournalPage() {
       content: entry.content || '',
       preparation: entry.preparation,
     });
-    setTemplateValues({});
+    setTemplateValues(entry.chartReview || {});
+    setPendingScreenshots([]);
     setDialogOpen(true);
   };
 
@@ -193,12 +203,13 @@ export default function JournalPage() {
     const fields = templateFieldsFor(type);
     setForm((f) => ({ ...f, type }));
     setTemplateValues(fields ? emptyTemplateValues(fields) : {});
+    setPendingScreenshots([]);
   };
 
   const handleSave = async () => {
     const fields = templateFieldsFor(form.type);
     const content =
-      fields && !editingEntry
+      fields && !editingEntry && form.type !== 'chart-review'
         ? buildTemplateContent(fields, templateValues)
         : form.content;
     const payload = {
@@ -206,25 +217,84 @@ export default function JournalPage() {
       title: form.title,
       date: new Date(form.date).toISOString(),
       content,
+      ...(form.type === 'chart-review' ? { chartReview: templateValues } : {}),
       ...(form.type === 'pre-market' && form.preparation
         ? { preparation: form.preparation }
         : {}),
     };
+    setSaving(true);
     try {
+      let savedEntry;
       if (editingEntry) {
-        await journalApi.updateEntry(editingEntry._id, payload);
-        setToast('Entry updated');
+        savedEntry = await journalApi.updateEntry(editingEntry._id, payload);
       } else {
-        await journalApi.createEntry(payload);
-        setToast('Entry created');
+        savedEntry = await journalApi.createEntry(payload);
+        setEditingEntry(savedEntry);
       }
+      for (const screenshot of pendingScreenshots) {
+        savedEntry = await journalApi.uploadScreenshot(
+          savedEntry._id,
+          screenshot.file,
+          screenshot.caption
+        );
+        setEditingEntry(savedEntry);
+        setPendingScreenshots((pending) =>
+          pending.filter((item) => item !== screenshot)
+        );
+      }
+      setToast(editingEntry ? 'Entry updated' : 'Entry created');
       setDialogOpen(false);
-      load();
+      await load();
     } catch (err) {
       setError(
         err.response?.data?.error?.message ||
           err.message ||
           'Failed to save entry'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateScreenshotCaption = async (entryId, screenshotId, caption) => {
+    try {
+      const updatedEntry = await journalApi.updateScreenshotCaption(
+        entryId,
+        screenshotId,
+        caption
+      );
+      setEditingEntry(updatedEntry);
+      setEntries((current) =>
+        current.map((entry) =>
+          entry._id === updatedEntry._id ? updatedEntry : entry
+        )
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.error?.message ||
+          err.message ||
+          'Failed to update screenshot caption'
+      );
+    }
+  };
+
+  const removeScreenshot = async (entryId, screenshotId) => {
+    try {
+      const updatedEntry = await journalApi.deleteScreenshot(
+        entryId,
+        screenshotId
+      );
+      setEditingEntry(updatedEntry);
+      setEntries((current) =>
+        current.map((entry) =>
+          entry._id === updatedEntry._id ? updatedEntry : entry
+        )
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.error?.message ||
+          err.message ||
+          'Failed to delete screenshot'
       );
     }
   };
@@ -321,6 +391,13 @@ export default function JournalPage() {
             onClick={() => openCreate('post-market')}
           >
             Post-market review
+          </Button>
+          <Button
+            size='small'
+            variant='outlined'
+            onClick={() => openCreate('chart-review')}
+          >
+            End-of-day chart review
           </Button>
           <Button
             size='small'
@@ -484,21 +561,67 @@ export default function JournalPage() {
                       </IconButton>
                     </Box>
                   </Box>
-                  <Typography
-                    component='div'
-                    variant='body2'
-                    color='text.secondary'
-                    sx={{
-                      whiteSpace: 'pre-line',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 5,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      lineHeight: 1.75,
-                    }}
-                  >
-                    {entry.content || 'No content recorded.'}
-                  </Typography>
+                  {entry.type === 'chart-review' ? (
+                    <Box sx={{ display: 'grid', gap: 1 }}>
+                      {POST_MARKET_FIELDS.map(([key, label]) =>
+                        entry.chartReview?.[key] ? (
+                          <Typography
+                            key={key}
+                            variant='body2'
+                            color='text.secondary'
+                            sx={{ whiteSpace: 'pre-line', lineHeight: 1.75 }}
+                          >
+                            <strong>{label}</strong> {entry.chartReview[key]}
+                          </Typography>
+                        ) : null
+                      )}
+                    </Box>
+                  ) : (
+                    <Typography
+                      component='div'
+                      variant='body2'
+                      color='text.secondary'
+                      sx={{
+                        whiteSpace: 'pre-line',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 5,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                        lineHeight: 1.75,
+                      }}
+                    >
+                      {entry.content || 'No content recorded.'}
+                    </Typography>
+                  )}
+                  {!!entry.screenshots?.length && (
+                    <Grid container spacing={1} sx={{ mt: 1 }}>
+                      {entry.screenshots.map((screenshot) => (
+                        <Grid item xs={6} sm={4} key={screenshot._id}>
+                          <Box
+                            component='img'
+                            src={screenshot.url}
+                            alt={screenshot.caption || 'Chart screenshot'}
+                            sx={{
+                              width: '100%',
+                              aspectRatio: '16 / 10',
+                              objectFit: 'cover',
+                              borderRadius: 1,
+                              border: 1,
+                              borderColor: 'divider',
+                            }}
+                          />
+                          {screenshot.caption && (
+                            <Typography
+                              variant='caption'
+                              color='text.secondary'
+                            >
+                              {screenshot.caption}
+                            </Typography>
+                          )}
+                        </Grid>
+                      ))}
+                    </Grid>
+                  )}
                   <PreparationSummary value={entry.preparation} />
                 </Panel>
               </Box>
@@ -509,14 +632,27 @@ export default function JournalPage() {
 
       <Dialog
         open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        maxWidth='sm'
+        onClose={() => !saving && setDialogOpen(false)}
+        maxWidth={form.type === 'chart-review' ? 'md' : 'sm'}
         fullWidth
       >
         <DialogTitle>
-          {editingEntry ? 'Edit entry' : 'New journal entry'}
+          {form.type === 'chart-review'
+            ? `${editingEntry ? 'Edit' : 'New'} End-of-Day Chart Review`
+            : editingEntry
+              ? 'Edit entry'
+              : 'New journal entry'}
         </DialogTitle>
         <DialogContent dividers>
+          {error && (
+            <Alert
+              severity='error'
+              onClose={() => setError(null)}
+              sx={{ mb: 2 }}
+            >
+              {error}
+            </Alert>
+          )}
           <Grid container spacing={2}>
             <Grid item xs={6}>
               <TextField
@@ -560,7 +696,7 @@ export default function JournalPage() {
               />
             </Grid>
 
-            {activeFields && !editingEntry ? (
+            {form.type === 'chart-review' || (activeFields && !editingEntry) ? (
               activeFields.map(([key, label]) => (
                 <Grid item xs={12} key={key}>
                   <TextField
@@ -602,6 +738,141 @@ export default function JournalPage() {
               </Grid>
             )}
           </Grid>
+          {form.type === 'chart-review' && (
+            <Box sx={{ mt: 3 }}>
+              <Typography variant='subtitle2' sx={{ mb: 1 }}>
+                Chart screenshots
+              </Typography>
+              <Button
+                component='label'
+                size='small'
+                variant='outlined'
+                startIcon={<AddPhotoIcon />}
+              >
+                Add chart screenshots
+                <input
+                  hidden
+                  type='file'
+                  accept='image/*'
+                  multiple
+                  onChange={(event) => {
+                    const files = Array.from(event.target.files || []);
+                    setPendingScreenshots((pending) => [
+                      ...pending,
+                      ...files.map((file) => ({ file, caption: '' })),
+                    ]);
+                    event.target.value = '';
+                  }}
+                />
+              </Button>
+              {!!pendingScreenshots.length && (
+                <Grid container spacing={1.5} sx={{ mt: 1 }}>
+                  {pendingScreenshots.map((screenshot, index) => (
+                    <Grid
+                      item
+                      xs={12}
+                      sm={6}
+                      key={`${screenshot.file.name}-${index}`}
+                    >
+                      <Box
+                        sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                      >
+                        <Typography
+                          variant='caption'
+                          color='text.secondary'
+                          sx={{
+                            minWidth: 0,
+                            flex: 1,
+                            overflowWrap: 'anywhere',
+                          }}
+                        >
+                          {screenshot.file.name}
+                        </Typography>
+                        <IconButton
+                          size='small'
+                          aria-label={`Remove ${screenshot.file.name}`}
+                          onClick={() =>
+                            setPendingScreenshots((pending) =>
+                              pending.filter((item) => item !== screenshot)
+                            )
+                          }
+                        >
+                          <DeleteIcon fontSize='small' />
+                        </IconButton>
+                      </Box>
+                      <TextField
+                        label='Chart caption'
+                        fullWidth
+                        size='small'
+                        value={screenshot.caption}
+                        onChange={(event) =>
+                          setPendingScreenshots((pending) =>
+                            pending.map((item) =>
+                              item === screenshot
+                                ? { ...item, caption: event.target.value }
+                                : item
+                            )
+                          )
+                        }
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+              {!!editingEntry?.screenshots?.length && (
+                <Grid container spacing={1.5} sx={{ mt: 1 }}>
+                  {editingEntry.screenshots.map((screenshot) => (
+                    <Grid item xs={12} sm={6} md={4} key={screenshot._id}>
+                      <Box
+                        sx={{
+                          overflow: 'hidden',
+                          border: 1,
+                          borderColor: 'divider',
+                          borderRadius: 1,
+                        }}
+                      >
+                        <Box
+                          component='img'
+                          src={screenshot.url}
+                          alt={screenshot.caption || 'Chart screenshot'}
+                          sx={{
+                            width: '100%',
+                            aspectRatio: '16 / 10',
+                            objectFit: 'cover',
+                            display: 'block',
+                          }}
+                        />
+                        <Box sx={{ p: 1, display: 'flex', gap: 1 }}>
+                          <TextField
+                            label='Chart caption'
+                            fullWidth
+                            size='small'
+                            defaultValue={screenshot.caption}
+                            onBlur={(event) =>
+                              updateScreenshotCaption(
+                                editingEntry._id,
+                                screenshot._id,
+                                event.target.value
+                              )
+                            }
+                          />
+                          <IconButton
+                            size='small'
+                            aria-label='Delete screenshot'
+                            onClick={() =>
+                              removeScreenshot(editingEntry._id, screenshot._id)
+                            }
+                          >
+                            <DeleteIcon fontSize='small' />
+                          </IconButton>
+                        </Box>
+                      </Box>
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            </Box>
+          )}
           {form.type === 'pre-market' && (
             <RootOnly>
               <PreparationEditor
@@ -614,9 +885,17 @@ export default function JournalPage() {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant='contained' onClick={handleSave}>
-            {editingEntry ? 'Save changes' : 'Create entry'}
+          <Button onClick={() => setDialogOpen(false)} disabled={saving}>
+            Cancel
+          </Button>
+          <Button variant='contained' onClick={handleSave} disabled={saving}>
+            {saving ? (
+              <CircularProgress size={18} />
+            ) : editingEntry ? (
+              'Save changes'
+            ) : (
+              'Create entry'
+            )}
           </Button>
         </DialogActions>
       </Dialog>

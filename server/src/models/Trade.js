@@ -28,6 +28,11 @@ const screenshotSchema = new Schema(
   {
     url: { type: String, required: true },
     caption: { type: String, default: '' },
+    phase: {
+      type: String,
+      enum: ['before-entry', 'after-exit', 'missed-setup', 'unclassified'],
+      default: 'unclassified',
+    },
     annotations: { type: Schema.Types.Mixed, default: null },
     uploadedAt: { type: Date, default: Date.now },
   },
@@ -125,6 +130,8 @@ const tradeSchema = new Schema(
 
     // Classification
     setup: { type: String, default: '', index: true },
+    location: { type: String, default: '' },
+    signalBar: { type: String, default: '' },
     session: {
       type: String,
       enum: [
@@ -148,9 +155,11 @@ const tradeSchema = new Schema(
     confidence: { type: Number, min: 1, max: 5, default: null },
     notes: { type: String, default: '' },
     lessonsLearned: { type: String, default: '' },
+    management: { type: String, default: '' },
 
     followedPlan: { type: Boolean, default: null },
     followedRules: { type: Boolean, default: null },
+    ruleViolation: { type: Boolean, default: null },
     missedOpportunity: { type: Boolean, default: false },
 
     tags: { type: [String], default: [], index: true },

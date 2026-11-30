@@ -3,6 +3,7 @@ import fs from 'fs';
 import Trade from '../models/Trade.js';
 import { uploadsRootPath } from '../middleware/upload.js';
 import { ownedFilter } from '../utils/ownership.js';
+import { SCREENSHOT_PHASES } from '../services/screenshotRequirements.js';
 
 export async function uploadScreenshot(req, res) {
   if (!req.file) {
@@ -14,8 +15,17 @@ export async function uploadScreenshot(req, res) {
     res.status(404);
     throw new Error('Trade not found');
   }
+  const phase = req.body.phase || 'unclassified';
+  if (!SCREENSHOT_PHASES.includes(phase) && phase !== 'unclassified') {
+    res.status(400);
+    throw new Error(`Invalid screenshot phase: ${phase}`);
+  }
   const url = `/uploads/screenshots/${req.file.filename}`;
-  trade.screenshots.push({ url, caption: req.body.caption || '' });
+  trade.screenshots.push({
+    url,
+    caption: req.body.caption || '',
+    phase,
+  });
   await trade.save();
   res.status(201).json(trade.toObject());
 }

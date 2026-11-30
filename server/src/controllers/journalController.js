@@ -1,3 +1,7 @@
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
+import logger from '../config/logger.js';
+import { uploadsRootPath } from '../middleware/upload.js';
 import { prepareJournalContext } from '../services/knowledge/integration.js';
 import JournalEntry from '../models/JournalEntry.js';
 import {
@@ -100,6 +104,23 @@ export async function deleteEntry(req, res) {
   if (!deleted) {
     res.status(404);
     throw new Error('Journal entry not found');
+  }
+  const screenshots = deleted.screenshots || [];
+  const results = await Promise.allSettled(
+    screenshots.map((screenshot) =>
+      unlink(path.join(uploadsRootPath, 'media', path.basename(screenshot.url)))
+    )
+  );
+  const failedDeletes = results.filter(
+    (result) => result.status === 'rejected' && result.reason?.code !== 'ENOENT'
+  ).length;
+  if (failedDeletes) {
+    logger.error({
+      event: 'JOURNAL_SCREENSHOT_DELETE_FAILED',
+      component: 'storage',
+      outcome: 'failure',
+      failedCount: failedDeletes,
+    });
   }
   res.status(204).send();
 }
