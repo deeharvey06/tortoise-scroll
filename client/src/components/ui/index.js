@@ -11,3 +11,4 @@ export { default as SectionHeader } from '@/components/ui/SectionHeader';
 export { default as StatusBadge } from '@/components/ui/StatusBadge';
 export { default as Tag } from '@/components/ui/Tag';
 export { default as TradeDirection } from '@/components/ui/TradeDirection';
+export { default as SensitiveValue } from '@/components/SensitiveValue';
