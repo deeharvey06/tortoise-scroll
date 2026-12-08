@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { NAVIGATION_GROUPS, getRouteTitle } from '@/layout/navigation';
+import {
+  NAVIGATION_GROUPS,
+  getRouteTitle,
+  showsWorkspaceFilters,
+} from '@/layout/navigation';
 
 describe('application navigation', () => {
   it('contains only the existing grouped routes', () => {
@@ -49,5 +53,13 @@ describe('application navigation', () => {
     expect(getRouteTitle('/ai-partner')).toBe('Tortoise AI');
     expect(getRouteTitle('/administration')).toBe('Administration');
     expect(getRouteTitle('/security')).toBe('Account & Security');
+  });
+
+  it('shows workspace filters only on workflows that consume them', () => {
+    expect(showsWorkspaceFilters('/')).toBe(true);
+    expect(showsWorkspaceFilters('/trades/123')).toBe(true);
+    expect(showsWorkspaceFilters('/reports')).toBe(true);
+    expect(showsWorkspaceFilters('/knowledge')).toBe(false);
+    expect(showsWorkspaceFilters('/settings')).toBe(false);
   });
 });

@@ -142,7 +142,7 @@ export default function GlobalFilterBar({ compact = false }) {
           sx={{ p: 4, width: compact ? 'min(320px, calc(100vw - 32px))' : 280 }}
         >
           {compact && filters.datePreset === 'custom' && (
-            <Stack direction='row' spacing={2}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField
                 type='date'
                 size='small'
