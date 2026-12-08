@@ -18,8 +18,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
-import PageHeader from '@/components/PageHeader';
-import { EmptyState, Panel } from '@/components/ui';
+import { EmptyState, Panel, SectionHeader } from '@/components/ui';
 import * as api from '@/services/replayService';
 import { PlaybackController } from '@/replay/PlaybackController';
 import { captureChart } from '@/replay/captureChart';
@@ -185,10 +184,10 @@ export default function ReplayWorkspace() {
 
   return (
     <Box>
-      <PageHeader
-        eyebrow='Review & training'
+      <SectionHeader
         title='Market replay'
         description='Read the market one completed bar at a time. Keep your reasoning separate from the historical record.'
+        sx={{ mb: 3 }}
       />
       {error && (
         <Alert severity='error' sx={{ mb: 2 }} onClose={() => setError('')}>
@@ -730,7 +729,7 @@ export default function ReplayWorkspace() {
                       setTool(event.target.value);
                       setAnchor(null);
                     }}
-                    sx={{ minWidth: 140 }}
+                    sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 140 } }}
                   >
                     {[
                       ['none', 'Select'],

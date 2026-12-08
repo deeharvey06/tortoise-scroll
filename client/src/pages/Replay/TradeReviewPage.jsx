@@ -31,7 +31,6 @@ import * as replayApi from '@/services/replayService';
 import * as tradeApi from '@/services/tradeService';
 import * as tagApi from '@/services/tagService';
 import { palette } from '@/theme/theme';
-import PageHeader from '@/components/PageHeader';
 import {
   EmptyState,
   Panel,
@@ -162,10 +161,10 @@ export default function ReplayPage() {
 
   return (
     <Box>
-      <PageHeader
-        eyebrow='Tools'
-        title='Trade Replay'
+      <SectionHeader
+        title='Trade review'
         description='Review the sequence of a completed session without changing its recorded market data.'
+        sx={{ mb: 3 }}
       />
 
       <Panel

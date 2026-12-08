@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Box, Tabs, Tab } from '@mui/material';
 import TradeReviewPage from '@/pages/Replay/TradeReviewPage';
 import ReplayWorkspace from '@/pages/Replay/ReplayWorkspace';
+import PageHeader from '@/components/PageHeader';
 
 export default function ReplayPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -17,6 +18,11 @@ export default function ReplayPage() {
 
   return (
     <Box>
+      <PageHeader
+        eyebrow='Review & training'
+        title='Replay'
+        description='Practice reading historical markets or review completed trades in one focused workspace.'
+      />
       <Tabs
         value={tab}
         onChange={handleTabChange}

@@ -29,7 +29,7 @@ export default function BreakdownTable({ title, rows }) {
         <>
           <ComparisonBarChart rows={rows} />
           <Box sx={{ overflowX: 'auto', mt: 2 }}>
-            <Table size='small'>
+            <Table size='small' aria-label={`${title} breakdown`}>
               <TableHead>
                 <TableRow>
                   <TableCell>{title.replace('P&L by ', '')}</TableCell>

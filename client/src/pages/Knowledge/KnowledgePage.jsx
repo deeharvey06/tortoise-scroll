@@ -466,7 +466,7 @@ export default function KnowledgePage() {
                 onChange={(e) =>
                   setFilter({ ...filter, [key]: e.target.value, page: 1 })
                 }
-                sx={{ minWidth: 180 }}
+                sx={{ width: { xs: '100%', md: 'auto' }, minWidth: { md: 180 } }}
               >
                 <MenuItem value=''>All</MenuItem>
                 {(meta?.[key === 'kind' ? 'kinds' : 'statuses'] || []).map(

@@ -1030,7 +1030,7 @@ export default function TradesPage() {
             label='Tags (comma separated)'
             value={bulkTagValue}
             onChange={(e) => setBulkTagValue(e.target.value)}
-            sx={{ mt: 1, minWidth: 320 }}
+            sx={{ mt: 1, width: '100%', minWidth: { sm: 320 } }}
           />
         </DialogContent>
         <DialogActions>
@@ -1050,7 +1050,7 @@ export default function TradesPage() {
             label='Account name'
             value={newAccountName}
             onChange={(e) => setNewAccountName(e.target.value)}
-            sx={{ mt: 1, minWidth: 320 }}
+            sx={{ mt: 1, width: '100%', minWidth: { sm: 320 } }}
           />
         </DialogContent>
         <DialogActions>
