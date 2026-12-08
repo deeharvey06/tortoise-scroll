@@ -209,7 +209,7 @@ export default function BacktestingPage() {
               New strategy backtest
             </Button>
             <Button
-              variant='contained'
+              variant='outlined'
               size='small'
               startIcon={<AddIcon />}
               onClick={openCreate}

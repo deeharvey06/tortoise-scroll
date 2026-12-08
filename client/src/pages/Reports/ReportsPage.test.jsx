@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@/test/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import ReportsPage from '@/pages/Reports/ReportsPage';
 import * as reportsApi from '@/services/reportsService';
 
@@ -71,7 +72,7 @@ describe('ReportsPage', () => {
   });
 
   it('renders performance, execution, and behavior tabs without crashing when report stats are missing', async () => {
-    render(<ReportsPage />);
+    render(<ReportsPage />, { wrapper: MemoryRouter });
 
     await waitFor(() =>
       expect(screen.getByText('Reports')).toBeInTheDocument()

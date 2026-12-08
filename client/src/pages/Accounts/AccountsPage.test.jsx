@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@/test/render';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ThemeProvider } from '@mui/material/styles';
+import { MemoryRouter } from 'react-router-dom';
 import { createTortoiseTheme } from '@/theme/theme';
 import AccountsPage from '@/pages/Accounts/AccountsPage';
 import * as accountApi from '@/services/accountService';
@@ -28,9 +29,9 @@ vi.mock('@/services/instrumentSpecificationService', () => ({
 function renderAccountsPage(mode = 'dark') {
   return render(
     <ThemeProvider theme={createTortoiseTheme(mode)}>
-      <AccountsPage />
+        <AccountsPage />
     </ThemeProvider>
-  );
+  , { wrapper: MemoryRouter });
 }
 
 beforeEach(() => {

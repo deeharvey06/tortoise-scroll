@@ -28,9 +28,31 @@ export default function DashboardPage() {
 
   if (loading)
     return (
-      <LoadingState label='Building your performance view…' skeletonRows={5} />
+      <Box>
+        <RefreshStatus refreshing />
+        <PageHeader
+          title='Dashboard'
+          eyebrow='Command center'
+          description='A clear view of performance, risk, repeatability, and the evidence behind your trading process.'
+        />
+        <LoadingState
+          label='Building your performance view…'
+          skeletonRows={5}
+        />
+      </Box>
     );
-  if (error) return <ErrorState message={error} />;
+  if (error)
+    return (
+      <Box>
+        <RefreshStatus refreshing={false} />
+        <PageHeader
+          title='Dashboard'
+          eyebrow='Command center'
+          description='A clear view of performance, risk, repeatability, and the evidence behind your trading process.'
+        />
+        <ErrorState message={error} />
+      </Box>
+    );
   if (!data) return null;
 
   const { summary } = data;

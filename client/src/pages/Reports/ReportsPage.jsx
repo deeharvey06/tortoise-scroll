@@ -1,7 +1,7 @@
 import { RootOnly } from '@/components/auth/RouteGuards';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import ContextAnalytics from '@/pages/Knowledge/ContextAnalytics';
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -20,8 +20,17 @@ const CATEGORIES = ['performance', 'execution', 'behavior', 'market'];
 
 export default function ReportsPage() {
   const params = useFilterParams();
-  const [tab, setTab] = useState('performance');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const tab = CATEGORIES.includes(requestedTab) ? requestedTab : 'performance';
   const { data, loading, refreshing, error } = useReport(tab, params);
+
+  const handleTabChange = (_event, value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (value === 'performance') nextParams.delete('tab');
+    else nextParams.set('tab', value);
+    setSearchParams(nextParams);
+  };
 
   return (
     <Box>
@@ -32,7 +41,7 @@ export default function ReportsPage() {
         description='Compare outcomes across execution, behavior, market context, and process—with sample size always visible.'
       />
 
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 2 }}>
+      <Tabs value={tab} onChange={handleTabChange} sx={{ mb: 2 }}>
         {CATEGORIES.map((c) => (
           <Tab
             key={c}

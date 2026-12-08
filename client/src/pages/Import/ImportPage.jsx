@@ -211,8 +211,13 @@ export default function ImportPage() {
           activeStep={visualStage}
           alternativeLabel
           sx={{
-            minWidth: 680,
-            '& .MuiStepLabel-label': { typography: 'caption' },
+            width: '100%',
+            '& .MuiStep': { minWidth: 0, px: { xs: 0.25, sm: 1 } },
+            '& .MuiStepLabel-label': {
+              typography: 'caption',
+              fontSize: { xs: '0.6rem', sm: '0.75rem' },
+              whiteSpace: { xs: 'normal', sm: 'nowrap' },
+            },
           }}
         >
           {STAGES.map((label) => (

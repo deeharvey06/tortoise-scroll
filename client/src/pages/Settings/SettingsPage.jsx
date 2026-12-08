@@ -571,18 +571,33 @@ export default function SettingsPage() {
     }
   };
 
+  const pageHeader = (
+    <PageHeader
+      eyebrow='System'
+      title='Settings'
+      description='Manage Tortoise Scroll preferences, trading defaults, vocabulary, intelligence, and data.'
+      actions={<ThemeModeSelector />}
+    />
+  );
+
   if (!settings) {
-    return <LoadingState label='Loading settings' />;
+    return (
+      <Box>
+        {pageHeader}
+        {error ? (
+          <Alert severity='error' sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        ) : (
+          <LoadingState label='Loading settings' />
+        )}
+      </Box>
+    );
   }
 
   return (
     <Box>
-      <PageHeader
-        eyebrow='System'
-        title='Settings'
-        description='Manage Tortoise Scroll preferences, trading defaults, vocabulary, intelligence, and data.'
-        actions={<ThemeModeSelector />}
-      />
+      {pageHeader}
 
       <Tabs
         value={tab}

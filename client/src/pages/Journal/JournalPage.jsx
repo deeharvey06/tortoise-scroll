@@ -337,7 +337,7 @@ export default function JournalPage() {
               size='small'
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              sx={{ minWidth: 180 }}
+              sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 180 } }}
               label='Filter by type'
             >
               <MenuItem value=''>All types</MenuItem>

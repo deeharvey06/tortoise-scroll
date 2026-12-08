@@ -10,6 +10,7 @@ import GlobalFilterBar from '@/components/GlobalFilterBar';
 import ThemeModeSelector from '@/components/ThemeModeSelector';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { getRouteTitle } from '@/layout/navigation';
+import { showsWorkspaceFilters } from '@/layout/navigation';
 import CurrentUserMenu from '@/components/auth/CurrentUserMenu';
 import GlobalSearch from '@/components/GlobalSearch';
 
@@ -17,6 +18,7 @@ export default function Topbar({ mobile = false, onOpenNavigation }) {
   const { status, label: statusLabel } = useApiHealth();
   const user = useAuthStore((state) => state.user);
   const { pathname } = useLocation();
+  const showWorkspaceFilters = showsWorkspaceFilters(pathname);
 
   return (
     <Box
@@ -117,17 +119,21 @@ export default function Topbar({ mobile = false, onOpenNavigation }) {
           {user && <CurrentUserMenu />}
         </Box>
       </Box>
-      <Box
-        sx={{
-          px: { xs: 3, sm: 5, lg: 6 },
-          py: 2,
-          borderTop: '1px solid',
-          borderColor: 'var(--ts-border-subtle)',
-          overflow: 'hidden',
-        }}
-      >
-        <GlobalFilterBar compact={mobile} />
-      </Box>
+      {showWorkspaceFilters && (
+        <Box
+          component='nav'
+          aria-label='Workspace filters'
+          sx={{
+            px: { xs: 3, sm: 5, lg: 6 },
+            py: 2,
+            borderTop: '1px solid',
+            borderColor: 'var(--ts-border-subtle)',
+            overflow: 'hidden',
+          }}
+        >
+          <GlobalFilterBar compact={mobile} />
+        </Box>
+      )}
     </Box>
   );
 }

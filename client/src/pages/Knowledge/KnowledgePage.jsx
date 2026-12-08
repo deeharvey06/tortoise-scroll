@@ -1,23 +1,30 @@
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { knowledgePath, routes } from '@/config/routes';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   Alert,
   Box,
   Button,
   Checkbox,
+  Collapse,
   FormControlLabel,
+  IconButton,
   MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 
 import api from '@/services/api';
 import PageHeader from '@/components/PageHeader';
 import { Panel } from '@/components/ui';
-import { KnowledgeCards, message } from '@/pages/Knowledge/shared';
+import {
+  KnowledgeCards,
+  KNOWLEDGE_PAGE_SIZE,
+  message,
+} from '@/pages/Knowledge/shared';
 
 const detailFields = [
   'definition',
@@ -70,6 +77,7 @@ export default function KnowledgePage() {
     kind: '',
     status: '',
     page: 1,
+    limit: KNOWLEDGE_PAGE_SIZE,
   });
 
   const [source, setSource] = useState(null);
@@ -100,6 +108,8 @@ export default function KnowledgePage() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const reviewHeadingRef = useRef(null);
+  const selectedItemRef = useRef(null);
 
   const refresh = useCallback(async () => {
     const [m, s, i, st, pb] = await Promise.all([
@@ -126,9 +136,25 @@ export default function KnowledgePage() {
   const itemId = params.get('item');
   const sectionId = params.get('section');
 
+  const updateParams = useCallback(
+    (updates) => {
+      const next = new URLSearchParams(params);
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value === null || value === undefined || value === '')
+          next.delete(key);
+        else next.set(key, value);
+      });
+      setParams(next);
+    },
+    [params, setParams]
+  );
+
   useEffect(() => {
     let active = true;
-    if (sourceId)
+    if (!sourceId) {
+      setSource(null);
+      setSection('');
+    } else
       api
         .get(`/knowledge/sources/${sourceId}`)
         .then((r) => {
@@ -146,6 +172,8 @@ export default function KnowledgePage() {
 
   useEffect(() => {
     let active = true;
+    setItem(null);
+    setRelations([]);
     if (itemId)
       Promise.all([
         api.get(`/knowledge/items/${itemId}`),
@@ -165,6 +193,20 @@ export default function KnowledgePage() {
       active = false;
     };
   }, [itemId]);
+
+  useEffect(() => {
+    if (!itemId || !item) return;
+    requestAnimationFrame(() => reviewHeadingRef.current?.focus());
+  }, [itemId, item]);
+
+  const closeReview = () => {
+    setItem(null);
+    setForm(blank);
+    setEditing(false);
+    setVerified(false);
+    updateParams({ item: null });
+    requestAnimationFrame(() => selectedItemRef.current?.focus());
+  };
 
   const run = async (task) => {
     setBusy(true);
@@ -325,7 +367,11 @@ export default function KnowledgePage() {
             select
             label='Browse source'
             value={sourceId || ''}
-            onChange={(e) => setParams({ source: e.target.value })}
+            onChange={(e) => {
+              setItem(null);
+              setEditing(false);
+              updateParams({ source: e.target.value, item: null });
+            }}
             sx={{ mt: 2 }}
           >
             <MenuItem value=''>Select source</MenuItem>
@@ -353,7 +399,10 @@ export default function KnowledgePage() {
                 select
                 label='Source page / section'
                 value={section}
-                onChange={(e) => setSection(e.target.value)}
+                onChange={(e) => {
+                  setSection(e.target.value);
+                  updateParams({ section: e.target.value });
+                }}
               >
                 {source.sections.map((s) => (
                   <MenuItem key={s.id} value={s.id}>
@@ -389,7 +438,13 @@ export default function KnowledgePage() {
           )}
         </Panel>
         <Panel>
-          <Typography variant='h6'>Knowledge explorer</Typography>
+          <Typography component='h2' variant='h6'>
+            Knowledge explorer
+          </Typography>
+          <Typography color='text.secondary' variant='body2' sx={{ mt: 0.5 }}>
+            Browse reviewed methodology, then open one item below to study or
+            update its interpretation.
+          </Typography>
           <Stack
             direction={{ xs: 'column', md: 'row' }}
             spacing={2}
@@ -411,7 +466,7 @@ export default function KnowledgePage() {
                 onChange={(e) =>
                   setFilter({ ...filter, [key]: e.target.value, page: 1 })
                 }
-                sx={{ minWidth: 180 }}
+                sx={{ width: { xs: '100%', md: 'auto' }, minWidth: { md: 180 } }}
               >
                 <MenuItem value=''>All</MenuItem>
                 {(meta?.[key === 'kind' ? 'kinds' : 'statuses'] || []).map(
@@ -450,23 +505,59 @@ export default function KnowledgePage() {
             }
             sx={{ mb: 2 }}
           />
-          {!list.items.length && !loading && (
-            <Typography>
-              No matching knowledge. Add a source and create a review candidate.
-            </Typography>
-          )}
-          {list.items.map((i) => (
-            <Button
-              key={i._id}
-              onClick={() => setParams({ item: i._id })}
-              sx={{ display: 'block', textAlign: 'left' }}
-            >
-              {i.name} · {i.kind.replaceAll('_', ' ')} ·{' '}
-              {i.status.replaceAll('_', ' ')}
-            </Button>
-          ))}
+          <Box
+            role='region'
+            aria-label='Knowledge results'
+            sx={{
+              maxHeight: { xs: 'none', md: 'min(60vh, 560px)' },
+              overflowY: { xs: 'visible', md: 'auto' },
+              overscrollBehavior: 'contain',
+              pr: { md: 1 },
+              scrollbarGutter: 'stable',
+            }}
+          >
+            {!list.items.length && !loading && (
+              <Typography>
+                No matching knowledge. Add a source and create a review candidate.
+              </Typography>
+            )}
+            {list.items.map((i) => (
+              <Button
+                key={i._id}
+                ref={i._id === itemId ? selectedItemRef : undefined}
+                onClick={() => updateParams({ item: i._id })}
+                aria-current={i._id === itemId ? 'true' : undefined}
+                aria-expanded={i._id === itemId}
+                aria-controls='review-knowledge-panel'
+                sx={{
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  justifyContent: 'flex-start',
+                  border: '1px solid',
+                  borderColor:
+                    i._id === itemId ? 'primary.main' : 'transparent',
+                  bgcolor:
+                    i._id === itemId ? 'action.selected' : 'transparent',
+                  mb: 1,
+                }}
+              >
+                <strong>{i.name}</strong>
+                <Typography component='span' color='text.secondary'>
+                  {' · '}
+                  {i.kind.replaceAll('_', ' ')} ·{' '}
+                  {i.status.replaceAll('_', ' ')}
+                </Typography>
+              </Button>
+            ))}
+          </Box>
           <Typography>
-            {list.total} items · page {filter.page}
+            {list.total === 0
+              ? '0 items'
+              : `Showing ${(filter.page - 1) * KNOWLEDGE_PAGE_SIZE + 1}–${Math.min(
+                  filter.page * KNOWLEDGE_PAGE_SIZE,
+                  list.total
+                )} of ${list.total} · page ${filter.page}`}
           </Typography>
           <Button
             disabled={filter.page === 1}
@@ -475,17 +566,57 @@ export default function KnowledgePage() {
             Previous
           </Button>
           <Button
-            disabled={filter.page * 100 >= list.total}
+            disabled={filter.page * KNOWLEDGE_PAGE_SIZE >= list.total}
             onClick={() => setFilter({ ...filter, page: filter.page + 1 })}
           >
             Next
           </Button>
         </Panel>
-        {(editing || item) && (
-          <Panel>
-            <Typography variant='h6'>
-              {editing ? 'Edit knowledge interpretation' : 'Review knowledge'}
-            </Typography>
+        <Panel
+          component='section'
+          id='review-knowledge-panel'
+          aria-labelledby='review-knowledge-heading'
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                ref={reviewHeadingRef}
+                component='h2'
+                id='review-knowledge-heading'
+                tabIndex={-1}
+                variant='h6'
+              >
+                {editing ? 'Edit knowledge interpretation' : 'Review knowledge'}
+              </Typography>
+              <Typography color='text.secondary' variant='body2' sx={{ mt: 0.5 }}>
+                {item
+                  ? 'Verify the source-backed interpretation and decide its review status.'
+                  : 'Select an item in Knowledge explorer to review it here.'}
+              </Typography>
+            </Box>
+            {item && (
+              <IconButton
+                aria-label='Close knowledge review'
+                onClick={closeReview}
+                size='small'
+              >
+                <CloseIcon fontSize='small' />
+              </IconButton>
+            )}
+          </Box>
+          <Collapse
+            in={Boolean(editing || item)}
+            timeout='auto'
+            unmountOnExit
+          >
+            <Box sx={{ pt: 2 }}>
             {editing ? (
               <Stack spacing={2} sx={{ mt: 2 }}>
                 <TextField
@@ -653,7 +784,7 @@ export default function KnowledgePage() {
                   Save as Needs Review
                 </Button>
               </Stack>
-            ) : (
+            ) : item ? (
               <>
                 <KnowledgeCards items={[item]} />
                 {item.reviewNotes && (
@@ -931,9 +1062,10 @@ export default function KnowledgePage() {
                   </Box>
                 )}
               </>
-            )}
-          </Panel>
-        )}
+            ) : null}
+            </Box>
+          </Collapse>
+        </Panel>
       </Stack>
     </Box>
   );

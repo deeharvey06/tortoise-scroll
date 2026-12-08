@@ -74,6 +74,24 @@ export const NAVIGATION_GROUPS = [
   },
 ];
 
+export const WORKSPACE_FILTER_ROUTES = [
+  routes.dashboard,
+  routes.trades,
+  routes.calendar,
+  routes.reports,
+  routes.analytics,
+  routes.risk,
+  routes.aiPartner,
+];
+
+export function showsWorkspaceFilters(pathname) {
+  return WORKSPACE_FILTER_ROUTES.some(
+    (route) =>
+      pathname === route ||
+      (route !== routes.dashboard && pathname.startsWith(`${route}/`))
+  );
+}
+
 export const ROUTE_TITLES = {
   [routes.dashboard]: 'Dashboard',
   [routes.trades]: 'Trades',

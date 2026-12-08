@@ -53,7 +53,7 @@ function MappingRow({ brokerAccount, accounts, current, onMap, busy }) {
         label='Tortoise Scroll account'
         value={accountId}
         onChange={(e) => setAccountId(e.target.value)}
-        sx={{ minWidth: 240 }}
+        sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 240 } }}
       >
         <MenuItem value=''>Select account</MenuItem>
         {accounts.map((a) => (

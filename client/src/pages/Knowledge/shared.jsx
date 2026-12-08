@@ -18,6 +18,8 @@ import { Panel } from '@/components/ui';
 export const message = (error) =>
   error.response?.data?.error?.message || error.message;
 
+export const KNOWLEDGE_PAGE_SIZE = 25;
+
 export async function allApproved() {
   const items = [];
   let page = 1;
@@ -25,7 +27,7 @@ export async function allApproved() {
 
   do {
     const { data } = await api.get('/knowledge/items', {
-      params: { status: 'approved', page },
+      params: { status: 'approved', page, limit: KNOWLEDGE_PAGE_SIZE },
     });
 
     items.push(...data.items);

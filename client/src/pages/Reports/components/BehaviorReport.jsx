@@ -81,7 +81,7 @@ export default function BehaviorReport({ data = {} }) {
                 No trades tagged with a mistake in this range.
               </Typography>
             ) : (
-              <Table size='small'>
+              <Table size='small' aria-label='Mistakes tagged on trades'>
                 <TableHead>
                   <TableRow>
                     <TableCell>Mistake</TableCell>
@@ -119,7 +119,7 @@ export default function BehaviorReport({ data = {} }) {
                 No trades tagged with an emotion in this range.
               </Typography>
             ) : (
-              <Table size='small'>
+              <Table size='small' aria-label='Emotions tagged on trades'>
                 <TableHead>
                   <TableRow>
                     <TableCell>Emotion</TableCell>

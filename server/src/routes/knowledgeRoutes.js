@@ -186,16 +186,20 @@ router.get(
       ].map((field) => ({ [field]: re }));
     }
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(1, Number.parseInt(req.query.limit, 10) || 25)
+    );
     const [items, total] = await Promise.all([
       KnowledgeItem.find(query)
         .select('-history')
         .sort({ name: 1, _id: 1 })
-        .skip((page - 1) * 100)
-        .limit(100)
+        .skip((page - 1) * limit)
+        .limit(limit)
         .lean(),
       KnowledgeItem.countDocuments(query),
     ]);
-    res.json({ items, total, page });
+    res.json({ items, total, page, limit });
   })
 );
 

@@ -152,7 +152,7 @@ export default function CalendarPage() {
             <Typography
               variant='h6'
               className='mono-data'
-              sx={{ minWidth: 160, textAlign: 'center' }}
+              sx={{ minWidth: { xs: 120, sm: 160 }, textAlign: 'center' }}
             >
               {format(displayedMonth, 'MMMM yyyy')}
             </Typography>
