@@ -138,10 +138,48 @@ function RiskDashboard({ accountId }) {
     }
   };
 
+  const pageHeader = (
+    <PageHeader
+      eyebrow='Capital protection'
+      title='Risk'
+      description={
+        accountId
+          ? 'Showing limits and exposure for the account selected in the filter bar.'
+          : 'Showing global limits and exposure across all accounts. Select an account for account-specific controls.'
+      }
+      actions={
+        dashboard ? (
+          <StatusBadge
+            label={
+              dashboard.warnings?.length
+                ? `${dashboard.warnings.length} attention item${dashboard.warnings.length === 1 ? '' : 's'}`
+                : 'Within configured limits'
+            }
+            tone={dashboard.warnings?.length ? 'warning' : 'positive'}
+          />
+        ) : undefined
+      }
+    />
+  );
+
   if (initialLoading) {
-    return <LoadingState label='Loading risk controls…' skeletonRows={5} />;
+    return (
+      <Box>
+        <RefreshStatus refreshing />
+        {pageHeader}
+        <LoadingState label='Loading risk controls…' skeletonRows={5} />
+      </Box>
+    );
   }
-  if (error && !dashboard) return <ErrorState message={error} onRetry={load} />;
+  if (error && !dashboard) {
+    return (
+      <Box>
+        <RefreshStatus />
+        {pageHeader}
+        <ErrorState message={error} onRetry={load} />
+      </Box>
+    );
+  }
 
   const current = dashboard?.current;
   const dailyLimit = dashboard?.settings?.maxDailyLoss;
@@ -158,25 +196,7 @@ function RiskDashboard({ accountId }) {
   return (
     <Box>
       <RefreshStatus refreshing={loading && !initialLoading} />
-      <PageHeader
-        eyebrow='Capital protection'
-        title='Risk'
-        description={
-          accountId
-            ? 'Showing limits and exposure for the account selected in the filter bar.'
-            : 'Showing global limits and exposure across all accounts. Select an account for account-specific controls.'
-        }
-        actions={
-          <StatusBadge
-            label={
-              hasWarnings
-                ? `${dashboard.warnings.length} attention item${dashboard.warnings.length === 1 ? '' : 's'}`
-                : 'Within configured limits'
-            }
-            tone={hasWarnings ? 'warning' : 'positive'}
-          />
-        }
-      />
+      {pageHeader}
 
       {error && (
         <ErrorState

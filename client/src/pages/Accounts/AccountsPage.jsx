@@ -1,6 +1,7 @@
 import useInitialLoading from '@/hooks/useInitialLoading';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/AddOutlined';
 import ArchiveIcon from '@mui/icons-material/ArchiveOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
@@ -589,7 +590,22 @@ function AccountsTable({
                 <TableRow
                   hover
                   onClick={() => onToggleExpanded(account._id)}
-                  sx={{ cursor: 'pointer' }}
+                  tabIndex={0}
+                  aria-expanded={expandedId === account._id}
+                  aria-controls={`account-details-${account._id}`}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onToggleExpanded(account._id);
+                    }
+                  }}
+                  sx={{
+                    cursor: 'pointer',
+                    '&:focus-visible': {
+                      outline: '2px solid var(--ts-focus-ring)',
+                      outlineOffset: -2,
+                    },
+                  }}
                 >
                   <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -646,7 +662,7 @@ function AccountsTable({
                   </TableCell>
                 </TableRow>
                 {expandedId === account._id && (
-                  <TableRow>
+                  <TableRow id={`account-details-${account._id}`}>
                     <TableCell colSpan={7}>
                       <AccountDetails
                         account={account}
@@ -830,7 +846,8 @@ function InstrumentSpecifications({ specs, onEdit, onDelete }) {
 }
 
 export default function AccountsPage() {
-  const [tab, setTab] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'specifications' ? 1 : 0;
   const [accounts, setAccounts] = useState([]);
   const [specs, setSpecs] = useState({ builtins: [], custom: [] });
   const [loading, setLoading] = useState(true);
@@ -937,37 +954,55 @@ export default function AccountsPage() {
     }
   };
 
+  const handleTabChange = (_event, value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (value === 0) nextParams.delete('tab');
+    else nextParams.set('tab', 'specifications');
+    setSearchParams(nextParams);
+  };
+
+  const pageHeader = (
+    <PageHeader
+      eyebrow='Trading configuration'
+      title='Accounts & Instruments'
+      description='Manage trading accounts and the contract specifications used by imports, reconstruction, P&L, risk, Replay, and Backtesting.'
+      actions={
+        <Button
+          startIcon={<AddIcon />}
+          variant='contained'
+          onClick={() =>
+            tab === 0 ? setAccountDialog({}) : setSpecDialog({})
+          }
+        >
+          {tab === 0 ? 'Add account' : 'Add custom spec'}
+        </Button>
+      }
+    />
+  );
+
   if (initialLoading) {
     return (
-      <LoadingState
-        label='Loading accounts and instruments…'
-        skeletonRows={6}
-      />
+      <Box>
+        <RefreshStatus refreshing />
+        {pageHeader}
+        <LoadingState label='Loading accounts and instruments…' skeletonRows={6} />
+      </Box>
     );
   }
   if (error && accounts.length === 0) {
-    return <ErrorState message={error} onRetry={load} />;
+    return (
+      <Box>
+        <RefreshStatus />
+        {pageHeader}
+        <ErrorState message={error} onRetry={load} />
+      </Box>
+    );
   }
 
   return (
     <Box>
       <RefreshStatus refreshing={loading && !initialLoading} />
-      <PageHeader
-        eyebrow='Trading configuration'
-        title='Accounts & Instruments'
-        description='Manage trading accounts and the contract specifications used by imports, reconstruction, P&L, risk, Replay, and Backtesting.'
-        actions={
-          <Button
-            startIcon={<AddIcon />}
-            variant='contained'
-            onClick={() =>
-              tab === 0 ? setAccountDialog({}) : setSpecDialog({})
-            }
-          >
-            {tab === 0 ? 'Add account' : 'Add custom spec'}
-          </Button>
-        }
-      />
+      {pageHeader}
 
       {error && (
         <Alert severity='error' onClose={() => setError(null)} sx={{ mb: 3 }}>
@@ -980,7 +1015,7 @@ export default function AccountsPage() {
         </Alert>
       )}
 
-      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 3 }}>
+      <Tabs value={tab} onChange={handleTabChange} sx={{ mb: 3 }}>
         <Tab label='Accounts' />
         <Tab label='Instrument specifications' />
       </Tabs>

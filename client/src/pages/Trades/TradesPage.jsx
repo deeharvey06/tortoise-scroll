@@ -2,7 +2,7 @@ import useInitialLoading from '@/hooks/useInitialLoading';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { routes, tradePath } from '@/config/routes';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
@@ -775,23 +775,6 @@ export default function TradesPage() {
                     key={t._id}
                     hover
                     selected={selected.includes(t._id)}
-                    onClick={() => navigate(tradePath(t._id))}
-                    onKeyDown={(event) => {
-                      if (event.target !== event.currentTarget) return;
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(tradePath(t._id));
-                      }
-                    }}
-                    tabIndex={0}
-                    aria-label={`Open ${t.symbol} trade from ${format(new Date(t.entryTime), 'MMM d, yyyy')}`}
-                    sx={{
-                      cursor: 'pointer',
-                      '&:focus-visible': {
-                        outline: '2px solid var(--ts-focus-ring)',
-                        outlineOffset: -2,
-                      },
-                    }}
                   >
                     <TableCell
                       padding='checkbox'
@@ -832,7 +815,22 @@ export default function TradesPage() {
                               key={column.id}
                               sx={{ fontWeight: 700, letterSpacing: '0.02em' }}
                             >
-                              {t.symbol}
+                              <Typography
+                                component={RouterLink}
+                                to={tradePath(t._id)}
+                                sx={{
+                                  color: 'inherit',
+                                  fontWeight: 700,
+                                  textDecoration: 'none',
+                                  '&:hover': { textDecoration: 'underline' },
+                                  '&:focus-visible': {
+                                    outline: '2px solid var(--ts-focus-ring)',
+                                    outlineOffset: 2,
+                                  },
+                                }}
+                              >
+                                {t.symbol}
+                              </Typography>
                             </TableCell>
                           );
                         case 'direction':
