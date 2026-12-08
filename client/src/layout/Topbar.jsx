@@ -13,6 +13,7 @@ import { getRouteTitle } from '@/layout/navigation';
 import { showsWorkspaceFilters } from '@/layout/navigation';
 import CurrentUserMenu from '@/components/auth/CurrentUserMenu';
 import GlobalSearch from '@/components/GlobalSearch';
+import PrivacyModeToggle from '@/components/PrivacyModeToggle';
 
 export default function Topbar({ mobile = false, onOpenNavigation }) {
   const { status, label: statusLabel } = useApiHealth();
@@ -110,6 +111,7 @@ export default function Topbar({ mobile = false, onOpenNavigation }) {
             />
           </Tooltip>
           <GlobalSearch />
+          <PrivacyModeToggle compact={mobile} />
           <ThemeModeSelector />
           {!mobile && (
             <Typography variant='caption' color='text.secondary'>

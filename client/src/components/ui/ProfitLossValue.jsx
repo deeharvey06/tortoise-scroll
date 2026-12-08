@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import usePrivacyStore from '@/store/usePrivacyStore';
 
 function formatValue(value, currency, precision, showSign) {
   if (value === null || value === undefined || Number.isNaN(Number(value)))
@@ -30,6 +31,7 @@ export default function ProfitLossValue({
   sx,
   ...props
 }) {
+  const privacyMode = usePrivacyStore((state) => state.privacyMode);
   const number = Number(value);
   const tone =
     number > 0 ? 'success.main' : number < 0 ? 'error.main' : 'text.primary';
@@ -38,13 +40,15 @@ export default function ProfitLossValue({
     <Box
       component={component}
       className='financial-number'
-      aria-label={`${label}: ${formatValue(value, currency, precision, showSign)}`}
+      aria-label={
+        privacyMode
+          ? 'Sensitive value hidden'
+          : `${label}: ${formatValue(value, currency, precision, showSign)}`
+      }
       sx={{ color: tone, fontWeight: 600, ...sx }}
       {...props}
     >
-      {prefix}
-      {formatValue(value, currency, precision, showSign)}
-      {suffix}
+      {privacyMode ? '••••••' : `${prefix || ''}${formatValue(value, currency, precision, showSign)}${suffix || ''}`}
     </Box>
   );
 }

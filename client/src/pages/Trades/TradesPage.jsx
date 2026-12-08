@@ -50,6 +50,7 @@ import {
   ProfitLossValue,
   RMultiple,
   SearchField,
+  SensitiveValue,
   Tag,
   TradeDirection,
 } from '@/components/ui';
@@ -846,7 +847,9 @@ export default function TradesPage() {
                               align='right'
                               className='mono-data'
                             >
-                              {t.quantity}
+                              <SensitiveValue component='span'>
+                                {t.quantity}
+                              </SensitiveValue>
                             </TableCell>
                           );
                         case 'entryPrice':
@@ -856,7 +859,9 @@ export default function TradesPage() {
                               align='right'
                               className='mono-data'
                             >
-                              {t.entryPrice?.toFixed(2)}
+                              <SensitiveValue component='span'>
+                                {t.entryPrice?.toFixed(2)}
+                              </SensitiveValue>
                             </TableCell>
                           );
                         case 'exitPrice':
@@ -866,9 +871,11 @@ export default function TradesPage() {
                               align='right'
                               className='mono-data'
                             >
-                              {t.exitPrice !== null && t.exitPrice !== undefined
-                                ? t.exitPrice.toFixed(2)
-                                : '—'}
+                              <SensitiveValue component='span'>
+                                {t.exitPrice !== null && t.exitPrice !== undefined
+                                  ? t.exitPrice.toFixed(2)
+                                  : '—'}
+                              </SensitiveValue>
                             </TableCell>
                           );
                         case 'netPnL':

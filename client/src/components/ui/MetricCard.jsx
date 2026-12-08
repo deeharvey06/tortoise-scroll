@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import Typography from '@mui/material/Typography';
 import Panel from '@/components/ui/Panel';
+import usePrivacyStore from '@/store/usePrivacyStore';
 
 function numericSign(value) {
   if (typeof value === 'number') return Math.sign(value);
@@ -25,6 +26,7 @@ function MetricCard({
   emphasis = 'standard',
   sx,
 }) {
+  const privacyMode = usePrivacyStore((state) => state.privacyMode);
   const display =
     value === null || value === undefined ? '—' : `${value}${suffix}`;
   const sign = numericSign(value);
@@ -60,7 +62,7 @@ function MetricCard({
         data-testid={`kpi-${slugify(label)}-value`}
         sx={{ color, fontWeight: 700 }}
       >
-        {display}
+        {privacyMode ? '••••••' : display}
       </Typography>
       {supportingText && (
         <Typography

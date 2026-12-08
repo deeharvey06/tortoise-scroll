@@ -38,6 +38,7 @@ import {
   ErrorState,
   LoadingState,
   Panel,
+  SensitiveValue,
   SectionHeader,
   StatusBadge,
 } from '@/components/ui';
@@ -487,9 +488,9 @@ function AccountDetails({ account, refreshToken }) {
               <Typography variant='caption' color='text.secondary'>
                 {label}
               </Typography>
-              <Typography variant='h6' className='mono-data'>
+              <SensitiveValue variant='h6' className='mono-data'>
                 {value}
-              </Typography>
+              </SensitiveValue>
             </Panel>
           </Grid>
         ))}
@@ -631,7 +632,9 @@ function AccountsTable({
                   </TableCell>
                   <TableCell>{account.currency}</TableCell>
                   <TableCell align='right' className='mono-data'>
-                    {money(account.startingBalance, account.currency)}
+                    <SensitiveValue component='span'>
+                      {money(account.startingBalance, account.currency)}
+                    </SensitiveValue>
                   </TableCell>
                   <TableCell>
                     <StatusBadge label='Active' tone='positive' />
