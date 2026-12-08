@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';
 import TableHead from '@mui/material/TableHead';
 import TableBody from '@mui/material/TableBody';
 import TableRow from '@mui/material/TableRow';
 import TableCell from '@mui/material/TableCell';
+import TablePagination from '@mui/material/TablePagination';
 
 import {
   EmptyState,
@@ -15,9 +17,31 @@ import {
 
 import { ComparisonBarChart } from '@/components/charts';
 
-export default function BreakdownTable({ title, rows }) {
+const ROWS_PER_PAGE = 10;
+
+export default function BreakdownTable({ title, rows = [] }) {
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    setPage(0);
+  }, [title, rows.length]);
+
+  const pageCount = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleRows = rows.slice(
+    currentPage * ROWS_PER_PAGE,
+    (currentPage + 1) * ROWS_PER_PAGE
+  );
+
   return (
-    <Panel sx={{ height: '100%' }}>
+    <Panel
+      sx={{
+        height: '100%',
+        maxHeight: { xs: 640, md: 620 },
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <SectionHeader title={title} component='h2' />
       {rows.length === 0 ? (
         <EmptyState
@@ -28,7 +52,14 @@ export default function BreakdownTable({ title, rows }) {
       ) : (
         <>
           <ComparisonBarChart rows={rows} />
-          <Box sx={{ overflowX: 'auto', mt: 2 }}>
+          <Box
+            sx={{
+              overflow: 'auto',
+              mt: 2,
+              maxHeight: { xs: 250, md: 270 },
+              flex: 1,
+            }}
+          >
             <Table size='small' aria-label={`${title} breakdown`}>
               <TableHead>
                 <TableRow>
@@ -41,7 +72,7 @@ export default function BreakdownTable({ title, rows }) {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {rows.map((r) => (
+                {visibleRows.map((r) => (
                   <TableRow key={r.key} hover>
                     <TableCell>{r.label}</TableCell>
                     <TableCell align='right' className='mono-data'>
@@ -66,6 +97,25 @@ export default function BreakdownTable({ title, rows }) {
               </TableBody>
             </Table>
           </Box>
+          {rows.length > ROWS_PER_PAGE && (
+            <TablePagination
+              component='div'
+              count={rows.length}
+              page={currentPage}
+              onPageChange={(_event, nextPage) => setPage(nextPage)}
+              rowsPerPage={ROWS_PER_PAGE}
+              rowsPerPageOptions={[]}
+              labelRowsPerPage=''
+              aria-label={`${title} pagination`}
+              sx={{
+                flexShrink: 0,
+                '.MuiTablePagination-toolbar': {
+                  minHeight: 44,
+                  px: 0,
+                },
+              }}
+            />
+          )}
         </>
       )}
     </Panel>
