@@ -18,6 +18,7 @@ import reportsRoutes from './routes/reportsRoutes.js';
 import strategyRoutes from './routes/strategyRoutes.js';
 import playbookRoutes from './routes/playbookRoutes.js';
 import riskRoutes from './routes/riskRoutes.js';
+import evaluationReadinessRoutes from './routes/evaluationReadinessRoutes.js';
 import replayRoutes from './routes/replayRoutes.js';
 import { createReplayRunRouter } from './routes/replayRunRoutes.js';
 import backtestRoutes from './routes/backtestRoutes.js';
@@ -295,6 +296,7 @@ export function createApp(options = {}) {
   app.use('/api/strategies', requireAuth, strategyRoutes);
   app.use('/api/playbooks', requireAuth, playbookRoutes);
   app.use('/api/risk', requireAuth, riskRoutes);
+  app.use('/api/evaluation-readiness', requireAuth, evaluationReadinessRoutes);
   app.use('/api/replay', requireAuth, replayRoutes);
   app.use(
     '/api/replay',
