@@ -14,6 +14,8 @@ import TableRow from '@mui/material/TableRow';
 import TableCell from '@mui/material/TableCell';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
+import FormControl from '@mui/material/FormControl';
+import InputLabel from '@mui/material/InputLabel';
 
 import PageHeader from '@/components/PageHeader';
 import KpiCard from '@/components/KpiCard';
@@ -140,7 +142,7 @@ export default function EvaluationReadinessPage() {
         <Grid item xs={12} md={5}>
           <Panel sx={{ height: '100%' }}>
             <SectionHeader eyebrow='Policy snapshot' title='Account-wrapper rules' description='The active risk settings are the wrapper around every trade.' />
-            {data?.profiles?.length > 0 && <Select fullWidth size='small' value={profileId} onChange={selectProfile} sx={{ mb: 2 }}>{data.profiles.map((item) => <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>)}</Select>}
+            {data?.profiles?.length > 0 && <FormControl fullWidth size='small' sx={{ mb: 2 }}><InputLabel id='evaluation-profile-label'>Evaluation profile</InputLabel><Select labelId='evaluation-profile-label' label='Evaluation profile' value={profileId} onChange={selectProfile}>{data.profiles.map((item) => <MenuItem key={item._id} value={item._id}>{item.name}</MenuItem>)}</Select></FormControl>}
             <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
               <TextField size='small' fullWidth label='New profile name' value={profileName} onChange={(event) => setProfileName(event.target.value)} />
               <Button variant='outlined' onClick={createProfile} disabled={!profileName.trim()}>Create</Button>
