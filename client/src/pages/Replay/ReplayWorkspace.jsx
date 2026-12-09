@@ -18,7 +18,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
-import { EmptyState, Panel, SectionHeader } from '@/components/ui';
+import { EmptyState, MetricCard, Panel, SectionHeader } from '@/components/ui';
 import * as api from '@/services/replayService';
 import { PlaybackController } from '@/replay/PlaybackController';
 import { captureChart } from '@/replay/captureChart';
@@ -26,7 +26,16 @@ import CandlestickChart from '@/pages/Replay/components/CandlestickChart';
 
 const message = (error) =>
   error.response?.data?.error?.message || error.message;
-export default function ReplayWorkspace() {
+const EMPTY_REVIEW = {
+  contextClassification: '',
+  setupClassification: '',
+  decisionQuality: '',
+  outcomeReview: '',
+  lessonsLearned: '',
+  rating: null,
+};
+
+export default function ReplayWorkspace({ trainingTradeId = '' }) {
   const [datasets, setDatasets] = useState([]);
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,6 +66,8 @@ export default function ReplayWorkspace() {
   const [lineLabel, setLineLabel] = useState('');
   const [tool, setTool] = useState('none');
   const [anchor, setAnchor] = useState(null);
+  const [review, setReview] = useState(EMPTY_REVIEW);
+  const [assignmentStatus, setAssignmentStatus] = useState('assigned');
   const svgRef = useRef(null);
   const stepRef = useRef(null);
   const player = useMemo(
@@ -157,6 +168,10 @@ export default function ReplayWorkspace() {
         from,
         to,
         session: 'all',
+        training: {
+          type: trainingTradeId ? 'missed-trade' : 'general',
+          ...(trainingTradeId ? { sourceTradeId: trainingTradeId } : {}),
+        },
       })
     )
       .then((result) => {
@@ -181,6 +196,38 @@ export default function ReplayWorkspace() {
   const locked = busy || playing;
   const decisions =
     view?.events.filter((event) => event.kind === 'decision') || [];
+  const reviewComplete = Object.entries(review).every(([key, value]) =>
+    key === 'rating' ? value !== null : String(value || '').trim().length > 0
+  );
+  const exerciseComplete = Boolean(
+    view?.complete && decisions.length > 0 && reviewComplete
+  );
+
+  useEffect(() => {
+    if (!view) return;
+    setReview({ ...EMPTY_REVIEW, ...(view.review || {}) });
+    setAssignmentStatus(view.training?.assignmentStatus || 'assigned');
+  }, [view?.id]);
+
+  async function saveReview() {
+    if (!view) return;
+    try {
+      const result = await api.updateReplayReview(view.id, {
+        version: view.version,
+        review,
+        assignmentStatus,
+      });
+      viewRef.current = result;
+      setView(result);
+      setSuccess(
+        assignmentStatus === 'complete'
+          ? 'Replay exercise completed.'
+          : 'Replay review saved.'
+      );
+    } catch (err) {
+      setError(message(err));
+    }
+  }
 
   return (
     <Box>
@@ -386,6 +433,15 @@ export default function ReplayWorkspace() {
               <Alert severity='warning' sx={{ mb: 1 }}>
                 You have already seen later data or revealed the original
                 trades. New decisions are marked as made after exposure.
+              </Alert>
+            )}
+            {view.training && (
+              <Alert severity='info' sx={{ mb: 1 }}>
+                {view.training.type === 'missed-trade'
+                  ? 'Missed-trade exercise assigned.'
+                  : 'Deliberate replay exercise assigned.'}{' '}
+                Complete the replay, record at least one decision, and submit
+                the performance review below.
               </Alert>
             )}
             <CandlestickChart
@@ -871,6 +927,28 @@ export default function ReplayWorkspace() {
               </Panel>
             </Grid>
           </Grid>
+          <Panel sx={{ p: 2, mt: 2 }}>
+            <SectionHeader
+              title='Exercise progress'
+              description='Timed replay work is complete after the market is finished, a decision is recorded, and the performance review is saved.'
+            />
+            <Grid container spacing={2} sx={{ mb: 2 }}>
+              <Grid item xs={6} md={3}><MetricCard label='Bars reviewed' value={`${Math.max(0, view.cursor + 1)} / ${view.barCount}`} /></Grid>
+              <Grid item xs={6} md={3}><MetricCard label='Decisions' value={decisions.length} /></Grid>
+              <Grid item xs={6} md={3}><MetricCard label='Review fields' value={`${Object.values(review).filter((value) => value !== null && String(value).trim() !== '').length} / 6`} /></Grid>
+              <Grid item xs={6} md={3}><MetricCard label='Completion' value={exerciseComplete ? 'Complete' : 'In progress'} /></Grid>
+            </Grid>
+            <Grid container spacing={2}>
+              <Grid item xs={12} md={6}><TextField fullWidth label='Context classification' value={review.contextClassification} onChange={(event) => setReview((current) => ({ ...current, contextClassification: event.target.value }))} /></Grid>
+              <Grid item xs={12} md={6}><TextField fullWidth label='Setup classification' value={review.setupClassification} onChange={(event) => setReview((current) => ({ ...current, setupClassification: event.target.value }))} /></Grid>
+              <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={2} label='Decision quality' value={review.decisionQuality} onChange={(event) => setReview((current) => ({ ...current, decisionQuality: event.target.value }))} /></Grid>
+              <Grid item xs={12} md={6}><TextField fullWidth select label='Exercise status' value={assignmentStatus} onChange={(event) => setAssignmentStatus(event.target.value)}><MenuItem value='assigned'>Assigned</MenuItem><MenuItem value='in-progress'>In progress</MenuItem><MenuItem value='complete'>Complete</MenuItem></TextField></Grid>
+              <Grid item xs={12}><TextField fullWidth multiline minRows={2} label='Outcome review' value={review.outcomeReview} onChange={(event) => setReview((current) => ({ ...current, outcomeReview: event.target.value }))} /></Grid>
+              <Grid item xs={12}><TextField fullWidth multiline minRows={2} label='Lessons learned' value={review.lessonsLearned} onChange={(event) => setReview((current) => ({ ...current, lessonsLearned: event.target.value }))} /></Grid>
+              <Grid item xs={12} md={6}><TextField fullWidth select label='Exercise rating' value={review.rating ?? ''} onChange={(event) => setReview((current) => ({ ...current, rating: event.target.value === '' ? null : Number(event.target.value) }))}><MenuItem value=''>Not rated</MenuItem>{[1, 2, 3, 4, 5].map((value) => <MenuItem key={value} value={value}>{value} / 5</MenuItem>)}</TextField></Grid>
+              <Grid item xs={12} md={6}><Button fullWidth variant='contained' sx={{ height: '100%', minHeight: 48 }} disabled={busy || !view.complete || !decisions.length || !reviewComplete} onClick={saveReview}>Save performance review</Button></Grid>
+            </Grid>
+          </Panel>
           {view.comparison !== null && (
             <Panel sx={{ p: 2, mt: 2 }}>
               <Typography variant='h6'>Historical comparison</Typography>

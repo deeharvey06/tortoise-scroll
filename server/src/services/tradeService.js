@@ -33,6 +33,7 @@ export function buildTradeQuery({
   dateTo,
   search,
   followedPlan,
+  missedOpportunity,
   outcome,
 }) {
   const query = userId ? { userId } : {};
@@ -40,6 +41,8 @@ export function buildTradeQuery({
     query.followedPlan = true;
   if (followedPlan === 'false' || followedPlan === false)
     query.followedPlan = false;
+  if (missedOpportunity === 'true' || missedOpportunity === true)
+    query.missedOpportunity = true;
   if (outcome === 'win') query.netPnL = { $gt: 0 };
   if (outcome === 'loss') query.netPnL = { $lt: 0 };
   if (outcome === 'breakeven') query.netPnL = 0;
@@ -83,6 +86,7 @@ export async function listTrades(
     dateTo,
     search,
     followedPlan,
+    missedOpportunity,
     outcome,
     sortBy = 'entryTime',
     sortDir = 'desc',
@@ -103,6 +107,7 @@ export async function listTrades(
       dateTo,
       search,
       followedPlan,
+      missedOpportunity,
       outcome,
     }),
   };

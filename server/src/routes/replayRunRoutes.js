@@ -57,6 +57,13 @@ export function createReplayRunRouter(service = replayService) {
     )
   );
 
+  router.patch(
+    '/runs/:id/review',
+    asyncHandler(async (req, res) =>
+      res.json(await service.updateReview(req.user.id, req.params.id, req.body))
+    )
+  );
+
   router.delete(
     '/runs/:id/events/:eventId',
     asyncHandler(async (req, res) =>

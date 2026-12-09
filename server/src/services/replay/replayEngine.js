@@ -83,5 +83,7 @@ export function projectReplay(run, candles) {
         url: `/api/replay/runs/${run._id}/screenshots/${shot.id}`,
       })),
     afterExposure: run.revealed || run.cursor < run.maxCursor,
+    training: run.training || null,
+    review: run.review || null,
   };
 }

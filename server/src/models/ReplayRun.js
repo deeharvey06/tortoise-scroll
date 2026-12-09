@@ -53,6 +53,21 @@ const replayRunSchema = new Schema(
     },
     events: { type: [eventSchema], default: [] },
     screenshots: { type: [screenshotSchema], default: [] },
+    training: {
+      type: { type: String, enum: ['missed-trade', 'general'] },
+      sourceTradeId: { type: Schema.Types.ObjectId, ref: 'Trade' },
+      assignmentStatus: { type: String, enum: ['assigned', 'in-progress', 'complete'], default: 'assigned' },
+      assignedAt: { type: Date, default: Date.now },
+      completedAt: { type: Date, default: null },
+    },
+    review: {
+      contextClassification: { type: String, default: '', maxlength: 1000 },
+      setupClassification: { type: String, default: '', maxlength: 1000 },
+      decisionQuality: { type: String, default: '', maxlength: 1000 },
+      outcomeReview: { type: String, default: '', maxlength: 2000 },
+      lessonsLearned: { type: String, default: '', maxlength: 2000 },
+      rating: { type: Number, min: 1, max: 5, default: null },
+    },
   },
   { timestamps: true }
 );

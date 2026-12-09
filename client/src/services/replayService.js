@@ -30,6 +30,8 @@ export const controlReplay = async (id, input) =>
 
 export const addReplayEvent = async (id, input) =>
   (await api.post(`/replay/runs/${id}/events`, input)).data;
+export const updateReplayReview = async (id, input) =>
+  (await api.patch(`/replay/runs/${id}/review`, input)).data;
 
 export const removeReplayEvent = async (id, eventId, version) =>
   (
