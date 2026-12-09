@@ -17,6 +17,7 @@ import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import SecurityIcon from '@mui/icons-material/ShieldOutlined';
 import AccountsIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import DevelopmentIcon from '@mui/icons-material/TimelineOutlined';
+import DailyProcessIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 
 export const NAVIGATION_GROUPS = [
   {
@@ -30,6 +31,7 @@ export const NAVIGATION_GROUPS = [
       { to: routes.accounts, label: 'Accounts', icon: AccountsIcon },
       { to: routes.calendar, label: 'Calendar', icon: CalendarIcon },
       { to: routes.journal, label: 'The Scroll', icon: JournalIcon },
+      { to: routes.dailyProcess, label: 'Daily Process', icon: DailyProcessIcon },
     ],
   },
   {
@@ -102,6 +104,7 @@ export const ROUTE_TITLES = {
   [routes.journal]: 'The Scroll',
   [routes.knowledge]: 'Methodology',
   [routes.developmentPlan]: 'Development Plan',
+  [routes.dailyProcess]: 'Daily Process',
   [routes.strategies]: 'Strategies',
   [routes.playbooks]: 'Playbooks',
   [routes.reports]: 'Reports',

@@ -23,6 +23,7 @@ describe('application navigation', () => {
       '/accounts',
       '/calendar',
       '/journal',
+      '/daily-process',
       '/knowledge',
       '/development-plan',
       '/strategies',
@@ -52,6 +53,7 @@ describe('application navigation', () => {
     expect(getRouteTitle('/trades/123')).toBe('Trade Detail');
     expect(getRouteTitle('/accounts')).toBe('Accounts & Instruments');
     expect(getRouteTitle('/development-plan')).toBe('Development Plan');
+    expect(getRouteTitle('/daily-process')).toBe('Daily Process');
     expect(getRouteTitle('/ai-partner')).toBe('Tortoise AI');
     expect(getRouteTitle('/administration')).toBe('Administration');
     expect(getRouteTitle('/security')).toBe('Account & Security');

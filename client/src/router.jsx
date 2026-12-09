@@ -45,6 +45,7 @@ const TradeDetailPage = lazy(() => import('@/pages/Trades/TradeDetailPage'));
 const CalendarPage = lazy(() => import('@/pages/Calendar/CalendarPage'));
 const KnowledgePage = lazy(() => import('@/pages/Knowledge/KnowledgePage'));
 const DevelopmentPlanPage = lazy(() => import('@/pages/DevelopmentPlan/DevelopmentPlanPage'));
+const DailyProcessPage = lazy(() => import('@/pages/DailyProcess/DailyProcessPage'));
 const JournalPage = lazy(() => import('@/pages/Journal/JournalPage'));
 const StrategiesPage = lazy(() => import('@/pages/Strategies/StrategiesPage'));
 const PlaybooksPage = lazy(() => import('@/pages/Playbooks/PlaybooksPage'));
@@ -157,6 +158,7 @@ export function createRouter() {
             element: <RootRoute>{withSuspense(KnowledgePage)}</RootRoute>,
           },
           { path: routes.developmentPlan, element: withSuspense(DevelopmentPlanPage) },
+          { path: routes.dailyProcess, element: withSuspense(DailyProcessPage) },
           { path: routes.strategies, element: withSuspense(StrategiesPage) },
           { path: routes.playbooks, element: withSuspense(PlaybooksPage) },
           { path: routes.reports, element: withSuspense(ReportsPage) },

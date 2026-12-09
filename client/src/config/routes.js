@@ -15,6 +15,7 @@ export const routes = Object.freeze({
   journal: '/journal',
   knowledge: '/knowledge',
   developmentPlan: '/development-plan',
+  dailyProcess: '/daily-process',
   strategies: '/strategies',
   playbooks: '/playbooks',
   reports: '/reports',
