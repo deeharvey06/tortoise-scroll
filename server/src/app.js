@@ -33,6 +33,7 @@ import accountSecurityRoutes from './routes/accountSecurityRoutes.js';
 import brokerConnectionRoutes from './routes/brokerConnectionRoutes.js';
 import instrumentSpecificationRoutes from './routes/instrumentSpecificationRoutes.js';
 import knowledgeRoutes from './routes/knowledgeRoutes.js';
+import developmentPlanRoutes from './routes/developmentPlanRoutes.js';
 
 import { registerBrokerProvider } from './services/brokers/providerRegistry.js';
 import { thinkorswimProvider } from './services/brokers/thinkorswimProvider.js';
@@ -311,6 +312,7 @@ export function createApp(options = {}) {
   app.use('/api/agents', requireAuth, agentsRoutes);
   app.use('/api/backup', requireAuth, backupRoutes);
   app.use('/api/settings', requireAuth, appSettingsRoutes);
+  app.use('/api/development-plan', requireAuth, developmentPlanRoutes);
   app.use('/api/jobs', requireAuth, jobsRoutes);
   app.use('/api/admin', requireAuth, adminRoutes);
   app.use('/api/account-security', requireAuth, accountSecurityRoutes);

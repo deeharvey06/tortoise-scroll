@@ -16,6 +16,7 @@ import ImportIcon from '@mui/icons-material/UploadFileOutlined';
 import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import SecurityIcon from '@mui/icons-material/ShieldOutlined';
 import AccountsIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
+import DevelopmentIcon from '@mui/icons-material/TimelineOutlined';
 
 export const NAVIGATION_GROUPS = [
   {
@@ -40,6 +41,7 @@ export const NAVIGATION_GROUPS = [
         icon: JournalIcon,
         roles: ['ROOT'],
       },
+      { to: routes.developmentPlan, label: 'Development Plan', icon: DevelopmentIcon },
       { to: routes.strategies, label: 'Strategies', icon: StrategyIcon },
       { to: routes.playbooks, label: 'Playbooks', icon: PlaybookIcon },
       { to: routes.reports, label: 'Reports', icon: ReportsIcon },
@@ -99,6 +101,7 @@ export const ROUTE_TITLES = {
   [routes.calendar]: 'Calendar',
   [routes.journal]: 'The Scroll',
   [routes.knowledge]: 'Methodology',
+  [routes.developmentPlan]: 'Development Plan',
   [routes.strategies]: 'Strategies',
   [routes.playbooks]: 'Playbooks',
   [routes.reports]: 'Reports',
