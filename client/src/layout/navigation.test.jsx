@@ -32,6 +32,7 @@ describe('application navigation', () => {
       '/analytics',
       '/replay',
       '/backtesting',
+      '/setup-lab',
       '/risk',
       '/ai-partner',
       '/import',
@@ -55,6 +56,7 @@ describe('application navigation', () => {
     expect(getRouteTitle('/development-plan')).toBe('Development Plan');
     expect(getRouteTitle('/daily-process')).toBe('Daily Process');
     expect(getRouteTitle('/ai-partner')).toBe('Tortoise AI');
+    expect(getRouteTitle('/setup-lab')).toBe('Setup Lab');
     expect(getRouteTitle('/administration')).toBe('Administration');
     expect(getRouteTitle('/security')).toBe('Account & Security');
   });

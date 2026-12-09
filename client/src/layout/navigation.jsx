@@ -18,6 +18,8 @@ import SecurityIcon from '@mui/icons-material/ShieldOutlined';
 import AccountsIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import DevelopmentIcon from '@mui/icons-material/TimelineOutlined';
 import DailyProcessIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import SetupLabIcon from '@mui/icons-material/ScienceOutlined';
+import ReadinessIcon from '@mui/icons-material/FactCheckOutlined';
 
 export const NAVIGATION_GROUPS = [
   {
@@ -55,6 +57,8 @@ export const NAVIGATION_GROUPS = [
     items: [
       { to: routes.replay, label: 'Replay', icon: ReplayIcon },
       { to: routes.backtesting, label: 'Backtesting', icon: BacktestIcon },
+      { to: routes.setupLab, label: 'Setup Lab', icon: SetupLabIcon },
+      { to: routes.evaluationReadiness, label: 'Evaluation Readiness', icon: ReadinessIcon },
       { to: routes.risk, label: 'Risk', icon: RiskIcon },
     ],
   },
@@ -111,6 +115,8 @@ export const ROUTE_TITLES = {
   [routes.analytics]: 'Analytics',
   [routes.replay]: 'Replay',
   [routes.backtesting]: 'Backtesting',
+  [routes.setupLab]: 'Setup Lab',
+  [routes.evaluationReadiness]: 'Evaluation Readiness',
   [routes.risk]: 'Risk',
   [routes.aiPartner]: 'Tortoise AI',
   [routes.import]: 'Import',

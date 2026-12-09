@@ -55,6 +55,8 @@ const ReplayPage = lazy(() => import('@/pages/Replay/ReplayPage'));
 const BacktestingPage = lazy(
   () => import('@/pages/Backtesting/BacktestingPage')
 );
+const SetupLabPage = lazy(() => import('@/pages/SetupLab/SetupLabPage'));
+const EvaluationReadinessPage = lazy(() => import('@/pages/EvaluationReadiness/EvaluationReadinessPage'));
 
 const AiPartnerPage = lazy(() => import('@/pages/AiPartner/AiPartnerPage'));
 const RiskPage = lazy(() => import('@/pages/Risk/RiskPage'));
@@ -165,6 +167,8 @@ export function createRouter() {
           { path: routes.analytics, element: withSuspense(AnalyticsPage) },
           { path: routes.replay, element: withSuspense(ReplayPage) },
           { path: routes.backtesting, element: withSuspense(BacktestingPage) },
+          { path: routes.setupLab, element: withSuspense(SetupLabPage) },
+          { path: routes.evaluationReadiness, element: withSuspense(EvaluationReadinessPage) },
           { path: routes.aiPartner, element: withSuspense(AiPartnerPage) },
           { path: routes.risk, element: withSuspense(RiskPage) },
           { path: routes.import, element: withSuspense(ImportPage) },

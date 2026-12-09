@@ -22,6 +22,8 @@ export const routes = Object.freeze({
   analytics: '/analytics',
   replay: '/replay',
   backtesting: '/backtesting',
+  setupLab: '/setup-lab',
+  evaluationReadiness: '/evaluation-readiness',
   aiPartner: '/ai-partner',
   risk: '/risk',
   import: '/import',
