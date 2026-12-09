@@ -19,6 +19,7 @@ import {
   Grid,
   IconButton,
   Rating,
+  MenuItem,
   Table,
   TableBody,
   TableCell,
@@ -45,6 +46,7 @@ import {
 
 import * as tagApi from '@/services/tagService';
 import * as tradeApi from '@/services/tradeService';
+import ExecutionChecklist from '@/components/trades/ExecutionChecklist';
 
 const MISTAKES = [
   'Early Entry',
@@ -65,7 +67,8 @@ const SCREENSHOT_PHASES = {
   },
   'after-exit': {
     label: 'After exit',
-    description: 'Completed trade: entry, stop, exit, and subsequent price action.',
+    description:
+      'Completed trade: entry, stop, exit, and subsequent price action.',
   },
   'missed-setup': {
     label: 'Missed setup',
@@ -132,6 +135,15 @@ function TradeDetail({ id }) {
     followedRules: null,
     ruleViolation: null,
     missedOpportunity: false,
+    executionChecklist: {
+      contextIdentified: false,
+      scenarioPredicted: false,
+      entryTriggerConfirmed: false,
+      riskDefined: false,
+      managementPlanned: false,
+    },
+    tradeValidity: '',
+    hesitation: { occurred: false, seconds: null, reason: '' },
     tags: [],
   });
 
@@ -158,6 +170,21 @@ function TradeDetail({ id }) {
         followedRules: value.followedRules,
         ruleViolation: value.ruleViolation,
         missedOpportunity: !!value.missedOpportunity,
+        executionChecklist: {
+          contextIdentified: !!value.executionChecklist?.contextIdentified,
+          scenarioPredicted: !!value.executionChecklist?.scenarioPredicted,
+          entryTriggerConfirmed:
+            !!value.executionChecklist?.entryTriggerConfirmed,
+          riskDefined: !!value.executionChecklist?.riskDefined,
+          managementPlanned: !!value.executionChecklist?.managementPlanned,
+        },
+        tradeValidity:
+          value.tradeValidity || (value.missedOpportunity ? 'missed' : ''),
+        hesitation: {
+          occurred: !!value.hesitation?.occurred,
+          seconds: value.hesitation?.seconds ?? null,
+          reason: value.hesitation?.reason || '',
+        },
         tags: value.tags || [],
       });
     } catch (err) {
@@ -248,22 +275,36 @@ function TradeDetail({ id }) {
   if (error && !trade) return <ErrorState message={error} onRetry={load} />;
   if (!trade) return null;
 
-  const screenshotRequirements =
-    trade.screenshotRequirements || {
-      required: [
-        'before-entry',
-        'after-exit',
-        ...(trade.missedOpportunity ? ['missed-setup'] : []),
-      ],
-      uploaded: (trade.screenshots || []).map((shot) => shot.phase),
-    };
+  const screenshotRequirements = trade.screenshotRequirements || {
+    required: [
+      'before-entry',
+      'after-exit',
+      ...(trade.missedOpportunity ? ['missed-setup'] : []),
+    ],
+    uploaded: (trade.screenshots || []).map((shot) => shot.phase),
+  };
+
   const missingScreenshotPhases =
     screenshotRequirements.missing ||
     screenshotRequirements.required.filter(
       (phase) => !screenshotRequirements.uploaded.includes(phase)
     );
+
   const screenshotsComplete =
-    screenshotRequirements.complete ?? (missingScreenshotPhases.length === 0);
+    screenshotRequirements.complete ?? missingScreenshotPhases.length === 0;
+
+  const checklistComplete = Object.values(journal.executionChecklist).filter(
+    Boolean
+  ).length;
+  const evidenceCount = screenshotRequirements.uploaded.length;
+  const qualityChecks = [
+    journal.tradeValidity !== '',
+    checklistComplete === 5,
+    screenshotsComplete,
+    journal.followedRules === true,
+    !journal.hesitation.occurred,
+  ];
+  const qualityComplete = qualityChecks.every(Boolean);
 
   return (
     <Box sx={{ maxWidth: 1280, mx: 'auto' }}>
@@ -345,8 +386,53 @@ function TradeDetail({ id }) {
         </Grid>
       </Grid>
 
-      <Grid container spacing={3} sx={{ mb: 5 }}>
-        <Grid item xs={12} lg={8}>
+      <Panel sx={{ mb: 5 }}>
+        <SectionHeader
+          eyebrow='Execution quality'
+          title={
+            qualityComplete
+              ? 'Execution record complete'
+              : 'Execution record needs review'
+          }
+          description='A quality summary combines the trade state, IPDE checklist, visual evidence, discipline, and hesitation record.'
+        />
+        <Grid container spacing={2}>
+          <Grid item xs={6} md={3}>
+            <MetricCard
+              label='Trade state'
+              value={journal.tradeValidity || 'Not set'}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MetricCard
+              label='IPDE checklist'
+              value={`${checklistComplete} / 5`}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MetricCard
+              label='Evidence'
+              value={
+                screenshotsComplete ? 'Complete' : `${evidenceCount} uploaded`
+              }
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MetricCard
+              label='Hesitation'
+              value={journal.hesitation.occurred ? 'Recorded' : 'None recorded'}
+            />
+          </Grid>
+        </Grid>
+      </Panel>
+
+      <Box data-testid='trade-detail-content-flow' sx={{ display: 'flex', flexDirection: 'column', gap: 3, mb: 5 }}>
+        <Box sx={{ display: 'contents' }}>
+        <Box
+          className='trade-detail-column'
+          data-section='execution'
+          sx={{ width: '100%', order: 1 }}
+        >
           <RootOnly>
             <TradeMethodology tradeId={trade._id} />
           </RootOnly>
@@ -453,66 +539,13 @@ function TradeDetail({ id }) {
               </Typography>
             )}
           </Panel>
-        </Grid>
-        <Grid item xs={12} lg={4}>
-          <Panel sx={{ height: '100%' }}>
-            <SectionHeader eyebrow='Context' title='Trade classification' />
-            <Grid container spacing={3} sx={{ mb: 3 }}>
-              {['account', 'strategy', 'playbook'].map((key) => (
-                <Grid item xs={12} key={key}>
-                  <DataPoint label={key[0].toUpperCase() + key.slice(1)}>
-                    {trade.labels?.[key] ||
-                      (trade[key === 'account' ? 'accountId' : key]
-                        ? 'Unavailable association'
-                        : 'Not assigned')}
-                  </DataPoint>
-                </Grid>
-              ))}
-            </Grid>
-            <Grid container spacing={3}>
-              <Grid item xs={6}>
-                <DataPoint label='Setup'>{trade.setup || '—'}</DataPoint>
-              </Grid>
-              <Grid item xs={6}>
-                <DataPoint label='Session'>{trade.session || '—'}</DataPoint>
-              </Grid>
-              <Grid item xs={6}>
-                <DataPoint label='Location'>{trade.location || '—'}</DataPoint>
-              </Grid>
-              <Grid item xs={6}>
-                <DataPoint label='Signal bar'>{trade.signalBar || '—'}</DataPoint>
-              </Grid>
-              <Grid item xs={6}>
-                <DataPoint label='Asset type'>
-                  {trade.assetType || '—'}
-                </DataPoint>
-              </Grid>
-              <Grid item xs={6}>
-                <DataPoint label='Timeframe'>
-                  {trade.timeframe || '—'}
-                </DataPoint>
-              </Grid>
-              <Grid item xs={12}>
-                <DataPoint label='Market'>{trade.market || '—'}</DataPoint>
-              </Grid>
-              <Grid item xs={12}>
-                <Typography variant='caption' color='text.secondary'>
-                  Tags
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
-                  {trade.tags?.length
-                    ? trade.tags.map((tag) => <Tag key={tag} label={tag} />)
-                    : '—'}
-                </Box>
-              </Grid>
-            </Grid>
-          </Panel>
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={3} sx={{ mb: 5 }}>
-        <Grid item xs={12} lg={7}>
-          <Panel sx={{ height: '100%' }}>
+        </Box>
+        <Box
+          className='trade-detail-column'
+          data-section='journal'
+          sx={{ width: '100%', order: 3 }}
+        >
+          <Panel>
             <SectionHeader
               eyebrow='Journal'
               title='Decision record'
@@ -604,14 +637,134 @@ function TradeDetail({ id }) {
               </Grid>
             </Grid>
           </Panel>
-        </Grid>
-        <Grid item xs={12} lg={5}>
-          <Panel sx={{ height: '100%' }}>
+        </Box>
+        </Box>
+        <Box sx={{ display: 'contents' }}>
+        <Box
+          className='trade-detail-column'
+          data-section='context'
+          sx={{ width: '100%', order: 2 }}
+        >
+          <Panel>
+            <SectionHeader eyebrow='Context' title='Trade classification' />
+            <Grid container spacing={3} sx={{ mb: 3 }}>
+              {['account', 'strategy', 'playbook'].map((key) => (
+                <Grid item xs={12} key={key}>
+                  <DataPoint label={key[0].toUpperCase() + key.slice(1)}>
+                    {trade.labels?.[key] ||
+                      (trade[key === 'account' ? 'accountId' : key]
+                        ? 'Unavailable association'
+                        : 'Not assigned')}
+                  </DataPoint>
+                </Grid>
+              ))}
+            </Grid>
+            <Grid container spacing={3}>
+              <Grid item xs={6}><DataPoint label='Setup'>{trade.setup || '—'}</DataPoint></Grid>
+              <Grid item xs={6}><DataPoint label='Session'>{trade.session || '—'}</DataPoint></Grid>
+              <Grid item xs={6}><DataPoint label='Location'>{trade.location || '—'}</DataPoint></Grid>
+              <Grid item xs={6}><DataPoint label='Signal bar'>{trade.signalBar || '—'}</DataPoint></Grid>
+              <Grid item xs={6}><DataPoint label='Asset type'>{trade.assetType || '—'}</DataPoint></Grid>
+              <Grid item xs={6}><DataPoint label='Timeframe'>{trade.timeframe || '—'}</DataPoint></Grid>
+              <Grid item xs={12}><DataPoint label='Market'>{trade.market || '—'}</DataPoint></Grid>
+              <Grid item xs={12}>
+                <Typography variant='caption' color='text.secondary'>Tags</Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+                  {trade.tags?.length ? trade.tags.map((tag) => <Tag key={tag} label={tag} />) : '—'}
+                </Box>
+              </Grid>
+            </Grid>
+          </Panel>
+        </Box>
+        <Box
+          className='trade-detail-column'
+          data-section='process'
+          sx={{ width: '100%', order: 4 }}
+        >
+          <Panel>
             <SectionHeader
               eyebrow='Process review'
               title='Discipline and self-assessment'
             />
             <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <ExecutionChecklist
+                  value={journal.executionChecklist}
+                  onChange={(value) =>
+                    updateJournal('executionChecklist', value)
+                  }
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  select
+                  label='Trade state'
+                  value={journal.tradeValidity}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    updateJournal('tradeValidity', value);
+                    updateJournal('missedOpportunity', value === 'missed');
+                  }}
+                >
+                  <MenuItem value=''>Not classified</MenuItem>
+                  <MenuItem value='valid'>Valid trade</MenuItem>
+                  <MenuItem value='invalid'>Invalid trade</MenuItem>
+                  <MenuItem value='missed'>Missed trade</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid item xs={12}>
+                <Typography variant='subtitle2'>Hesitation tracking</Typography>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={journal.hesitation.occurred}
+                      onChange={(event) =>
+                        updateJournal('hesitation', {
+                          ...journal.hesitation,
+                          occurred: event.target.checked,
+                        })
+                      }
+                    />
+                  }
+                  label='Hesitation occurred'
+                />
+                {journal.hesitation.occurred && (
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        fullWidth
+                        type='number'
+                        label='Hesitation duration (seconds)'
+                        value={journal.hesitation.seconds ?? ''}
+                        onChange={(event) =>
+                          updateJournal('hesitation', {
+                            ...journal.hesitation,
+                            seconds:
+                              event.target.value === ''
+                                ? null
+                                : Number(event.target.value),
+                          })
+                        }
+                        inputProps={{ min: 0 }}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={8}>
+                      <TextField
+                        fullWidth
+                        label='Hesitation reason'
+                        value={journal.hesitation.reason}
+                        onChange={(event) =>
+                          updateJournal('hesitation', {
+                            ...journal.hesitation,
+                            reason: event.target.value,
+                          })
+                        }
+                      />
+                    </Grid>
+                  </Grid>
+                )}
+              </Grid>
               <Grid item xs={12}>
                 <Autocomplete
                   multiple
@@ -717,8 +870,9 @@ function TradeDetail({ id }) {
               </Grid>
             </Grid>
           </Panel>
-        </Grid>
-      </Grid>
+        </Box>
+        </Box>
+      </Box>
 
       <Panel>
         <SectionHeader

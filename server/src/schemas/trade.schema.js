@@ -30,6 +30,31 @@ export const tradeBaseSchema = z.object({
   exitReason: z.string().optional().default(''),
   management: z.string().optional().default(''),
   lessonsLearned: z.string().optional().default(''),
+  executionChecklist: z
+    .object({
+      contextIdentified: z.boolean().default(false),
+      scenarioPredicted: z.boolean().default(false),
+      entryTriggerConfirmed: z.boolean().default(false),
+      riskDefined: z.boolean().default(false),
+      managementPlanned: z.boolean().default(false),
+    })
+    .optional()
+    .default({
+      contextIdentified: false,
+      scenarioPredicted: false,
+      entryTriggerConfirmed: false,
+      riskDefined: false,
+      managementPlanned: false,
+    }),
+  tradeValidity: z.enum(['', 'valid', 'invalid', 'missed']).optional().default(''),
+  hesitation: z
+    .object({
+      occurred: z.boolean().default(false),
+      seconds: z.number().nonnegative().nullable().default(null),
+      reason: z.string().max(1000).default(''),
+    })
+    .optional()
+    .default({ occurred: false, seconds: null, reason: '' }),
   emotion: z.array(z.string()).optional().default([]),
   followedRules: z.boolean().nullable().optional(),
   ruleViolation: z.boolean().nullable().optional(),

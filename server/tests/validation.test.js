@@ -58,4 +58,26 @@ test('trade persistence includes the journal checklist fields', () => {
   ]) {
     assert.ok(Trade.schema.path(field), `missing Trade field: ${field}`);
   }
+  assert.ok(Trade.schema.path('executionChecklist.contextIdentified'));
+  assert.ok(Trade.schema.path('executionChecklist.managementPlanned'));
+  assert.ok(Trade.schema.path('tradeValidity'));
+  assert.ok(Trade.schema.path('hesitation.seconds'));
+});
+
+test('trade schema provides a persisted execution checklist default', () => {
+  const result = tradeCreateSchema.parse({
+    accountId: '507f1f77bcf86cd799439011',
+    symbol: 'aapl',
+    direction: 'long',
+    quantity: 1,
+    entryPrice: 100,
+  });
+  assert.deepEqual(result.executionChecklist, {
+    contextIdentified: false,
+    scenarioPredicted: false,
+    entryTriggerConfirmed: false,
+    riskDefined: false,
+    managementPlanned: false,
+  });
+  assert.deepEqual(result.hesitation, { occurred: false, seconds: null, reason: '' });
 });

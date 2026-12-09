@@ -157,6 +157,26 @@ const tradeSchema = new Schema(
     lessonsLearned: { type: String, default: '' },
     management: { type: String, default: '' },
 
+    // Execution checklist — recorded with the trade so the review is
+    // evidence-based instead of relying on a transient UI state.
+    executionChecklist: {
+      contextIdentified: { type: Boolean, default: false },
+      scenarioPredicted: { type: Boolean, default: false },
+      entryTriggerConfirmed: { type: Boolean, default: false },
+      riskDefined: { type: Boolean, default: false },
+      managementPlanned: { type: Boolean, default: false },
+    },
+    tradeValidity: {
+      type: String,
+      enum: ['', 'valid', 'invalid', 'missed'],
+      default: '',
+    },
+    hesitation: {
+      occurred: { type: Boolean, default: false },
+      seconds: { type: Number, min: 0, default: null },
+      reason: { type: String, default: '', maxlength: 1000 },
+    },
+
     followedPlan: { type: Boolean, default: null },
     followedRules: { type: Boolean, default: null },
     ruleViolation: { type: Boolean, default: null },
