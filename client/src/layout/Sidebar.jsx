@@ -20,6 +20,7 @@ const navigationKeys = {
   Dashboard: 'navigation.dashboard', Trades: 'navigation.trades', Accounts: 'navigation.accounts', Calendar: 'navigation.calendar', 'The Scroll': 'navigation.journal', 'Daily Process': 'navigation.dailyProcess', 'Development Plan': 'navigation.developmentPlan', Strategies: 'navigation.strategies', Playbooks: 'navigation.playbooks', Reports: 'navigation.reports', Analytics: 'navigation.analytics', Replay: 'navigation.replay', Backtesting: 'navigation.backtesting', 'Setup Lab': 'navigation.setupLab', 'Evaluation Readiness': 'navigation.evaluationReadiness', Risk: 'navigation.risk', 'Tortoise AI': 'navigation.ai', Import: 'navigation.import', Settings: 'navigation.settings', Security: 'navigation.security', Administration: 'navigation.administration',
 };
 import useAuthStore from '@/store/useAuthStore';
+import { isFeatureVisible } from '@/config/features';
 
 export const SIDEBAR_EXPANDED_WIDTH = 228;
 export const SIDEBAR_COLLAPSED_WIDTH = 72;
@@ -207,7 +208,7 @@ export default function Sidebar({
             )}
             <List disablePadding>
               {group.items
-                .filter((item) => !item.roles || item.roles.includes(role))
+                .filter((item) => !item.feature || isFeatureVisible(item.feature, role))
                 .map((item) => (
                   <NavigationItem
                     key={item.to}

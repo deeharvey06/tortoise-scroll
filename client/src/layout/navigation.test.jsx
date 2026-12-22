@@ -50,8 +50,8 @@ describe('application navigation', () => {
 
   it('restricts unfinished development tools to ROOT', () => {
     const items = NAVIGATION_GROUPS.flatMap((group) => group.items);
-    expect(items.find((item) => item.to === '/setup-lab').roles).toEqual(['ROOT']);
-    expect(items.find((item) => item.to === '/evaluation-readiness').roles).toEqual(['ROOT']);
+    expect(items.find((item) => item.to === '/setup-lab').feature).toBe('setupLab');
+    expect(items.find((item) => item.to === '/evaluation-readiness').feature).toBe('evaluationReadiness');
   });
 
   it('provides workspace titles for index and detail routes', () => {

@@ -3,6 +3,7 @@ import {
   removeSessionRecord,
   touchSession,
 } from '../services/sessionSecurityService.js';
+import { isFeatureRoleAllowed } from '../config/features.js';
 
 export function destroySession(req) {
   return new Promise((resolve, reject) => {
@@ -69,10 +70,21 @@ export function requireRole(...roles) {
 export const requireRoot = requireRole('ROOT');
 export const requireAuth = requireAuthentication;
 export const requireAdmin = requireRole('ROOT', 'ADMIN');
+
+export function requireFeature(featureId) {
+  return (req, res, next) => {
+    if (!req.user || !isFeatureRoleAllowed(featureId, req.user.role)) {
+      res.status(403);
+      return next(new Error('Feature is not available for this role'));
+    }
+    return next();
+  };
+}
 export default {
   requireAuthentication,
   requireAuth,
   requireRole,
   requireRoot,
   requireAdmin,
+  requireFeature,
 };

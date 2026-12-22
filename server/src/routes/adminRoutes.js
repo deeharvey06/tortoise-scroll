@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import asyncHandler from '../middleware/asyncHandler.js';
-import { requireAdmin, requireRoot } from '../middleware/auth.js';
+import {
+  requireAdmin,
+  requireFeature,
+  requireRoot,
+} from '../middleware/auth.js';
 import {
   changeUserRole,
   changeUserStatus,
@@ -10,6 +14,7 @@ import {
 } from '../controllers/adminController.js';
 
 const router = Router();
+router.use(requireFeature('administration'));
 
 router.get('/users', requireAdmin, asyncHandler(listUsers));
 router.get('/users/:id', requireAdmin, asyncHandler(getUser));

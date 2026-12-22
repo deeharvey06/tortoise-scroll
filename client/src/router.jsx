@@ -6,10 +6,9 @@ import AppShell from '@/layout/AppShell';
 import { ErrorFallback, PageErrorBoundary } from '@/components/ErrorBoundary';
 import useAuthStore from '@/store/useAuthStore';
 import {
-  AdminRoute,
-  RootRoute,
   AuthLoadingState,
   ProtectedRoute,
+  FeatureRoute,
 } from '@/components/auth/RouteGuards';
 
 import { routes } from '@/config/routes';
@@ -157,7 +156,7 @@ export function createRouter() {
           { path: routes.journal, element: withSuspense(JournalPage) },
           {
             path: routes.knowledge,
-            element: <RootRoute>{withSuspense(KnowledgePage)}</RootRoute>,
+            element: <FeatureRoute feature='knowledge'>{withSuspense(KnowledgePage)}</FeatureRoute>,
           },
           { path: routes.developmentPlan, element: withSuspense(DevelopmentPlanPage) },
           { path: routes.dailyProcess, element: withSuspense(DailyProcessPage) },
@@ -167,8 +166,8 @@ export function createRouter() {
           { path: routes.analytics, element: withSuspense(AnalyticsPage) },
           { path: routes.replay, element: withSuspense(ReplayPage) },
           { path: routes.backtesting, element: withSuspense(BacktestingPage) },
-          { path: routes.setupLab, element: <RootRoute>{withSuspense(SetupLabPage)}</RootRoute> },
-          { path: routes.evaluationReadiness, element: <RootRoute>{withSuspense(EvaluationReadinessPage)}</RootRoute> },
+          { path: routes.setupLab, element: <FeatureRoute feature='setupLab'>{withSuspense(SetupLabPage)}</FeatureRoute> },
+          { path: routes.evaluationReadiness, element: <FeatureRoute feature='evaluationReadiness'>{withSuspense(EvaluationReadinessPage)}</FeatureRoute> },
           { path: routes.aiPartner, element: withSuspense(AiPartnerPage) },
           { path: routes.risk, element: withSuspense(RiskPage) },
           { path: routes.import, element: withSuspense(ImportPage) },
@@ -177,7 +176,7 @@ export function createRouter() {
           {
             path: routes.administration,
             element: (
-              <AdminRoute>{withSuspense(AdministrationPage)}</AdminRoute>
+              <FeatureRoute feature='administration'>{withSuspense(AdministrationPage)}</FeatureRoute>
             ),
           },
         ],
