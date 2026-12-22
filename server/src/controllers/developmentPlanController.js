@@ -133,6 +133,11 @@ export async function createDevelopmentPlan(req, res) {
     );
   }
   const plan = await DevelopmentPlan.create(ownedPayload(req, value));
+  const currentPhase = plan.phases.find((phase) => phase.status === 'current');
+  if (currentPhase && !plan.currentPhaseId) {
+    plan.currentPhaseId = currentPhase._id;
+    await plan.save();
+  }
   res.status(201).json(plan);
 }
 
@@ -144,13 +149,18 @@ export async function updateDevelopmentPlan(req, res) {
       { $set: { active: false } }
     );
   }
+  const currentPhase = value.phases.find((phase) => phase.status === 'current');
   const phases = value.phases.map((phase, index) => ({
     ...phase,
     sortOrder: index,
   }));
   const plan = await DevelopmentPlan.findOneAndUpdate(
     ownedFilter(req, { _id: req.params.id }),
-    ownedPayload(req, { ...value, phases }),
+    ownedPayload(req, {
+      ...value,
+      phases,
+      currentPhaseId: currentPhase?._id || null,
+    }),
     { new: true, runValidators: true }
   ).lean();
   if (!plan) {

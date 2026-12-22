@@ -6,9 +6,13 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Drawer,
+  Checkbox,
+  FormControlLabel,
   Grid,
   IconButton,
   MenuItem,
+  Select,
   TextField,
   Typography,
 } from '@mui/material';
@@ -68,6 +72,7 @@ export default function DevelopmentPlanPage() {
   const [toast, setToast] = useState('');
   const [planDialog, setPlanDialog] = useState(null);
   const [phaseDialog, setPhaseDialog] = useState(null);
+  const [taskDraft, setTaskDraft] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -120,6 +125,10 @@ export default function DevelopmentPlanPage() {
     completionCriteria: (phase?.completionCriteria || []).join('\n'),
     tasks: (phase?.tasks || []).map((task) => ({ ...task })),
   });
+  const closePhase = () => {
+    setPhaseDialog(null);
+    setTaskDraft('');
+  };
 
   const addPhase = async () => {
     if (!plan) return;
@@ -142,7 +151,7 @@ export default function DevelopmentPlanPage() {
       ? plan.phases.map((phase) => phase._id === savedPhase._id ? savedPhase : phase)
       : [...(plan.phases || []), savedPhase];
     await persistPlan({ ...plan, phases }, 'Phase saved');
-    setPhaseDialog(null);
+    closePhase();
   };
 
   const reorderPhase = async (index, delta) => {
@@ -190,24 +199,31 @@ export default function DevelopmentPlanPage() {
         <EmptyState title='No development plans' description='Create a plan for a specific area of trading development.' action={<Button variant='contained' onClick={openPlanDialog}>Create plan</Button>} />
       ) : (
         <>
-          <Grid container spacing={2} sx={{ mb: 3 }}>
-            {plans.map((item) => (
-              <Grid item xs={12} sm={6} md={4} key={item._id}>
-                <Panel
-                  interactive
-                  onClick={() => setSelectedId(item._id)}
-                  sx={{ cursor: 'pointer', borderColor: item._id === plan?._id ? 'primary.main' : undefined }}
+          <Panel sx={{ mb: 3 }}>
+            <Grid container spacing={2} alignItems='center'>
+              <Grid item xs={12} md={6}>
+                <Typography variant='caption' color='text.secondary'>Development plan</Typography>
+                <Select
+                  fullWidth
+                  size='small'
+                  value={plan?._id || ''}
+                  onChange={(event) => setSelectedId(event.target.value)}
+                  sx={{ mt: 0.5 }}
                 >
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                    <Typography variant='h6'>{item.name}</Typography>
-                    <StatusBadge label={item.status} tone={item.status === 'completed' ? 'positive' : item.status === 'archived' ? 'neutral' : 'warning'} />
-                  </Box>
-                  <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>{item.description || 'No description'}</Typography>
-                  <Typography variant='caption' color='text.secondary'>{item.phases?.length || 0} phases</Typography>
-                </Panel>
+                  {plans.map((item) => (
+                    <MenuItem key={item._id} value={item._id}>
+                      {item.name} — {item.status}
+                    </MenuItem>
+                  ))}
+                </Select>
               </Grid>
-            ))}
-          </Grid>
+              <Grid item xs={12} md={6}>
+                <Typography variant='body2' color='text.secondary'>
+                  {plan?.description || 'No plan description'}
+                </Typography>
+              </Grid>
+            </Grid>
+          </Panel>
 
           {plan && (
             <>
@@ -222,35 +238,73 @@ export default function DevelopmentPlanPage() {
                   }
                 />
                 <Grid container spacing={2} sx={{ mt: 1 }}>
-                  <Grid item xs={6} md={3}><MetricCard label='Current phases' value={(plan.phases || []).filter((phase) => phase.status === 'current').length} /></Grid>
+                  <Grid item xs={6} md={3}><MetricCard label='Phases' value={(plan.phases || []).length} /></Grid>
                   <Grid item xs={6} md={3}><MetricCard label='Completed' value={(plan.phases || []).filter((phase) => phase.status === 'complete').length} /></Grid>
                   <Grid item xs={12} md={6}><Button onClick={addPhase} startIcon={<AddIcon />}>Add phase</Button></Grid>
                 </Grid>
               </Panel>
 
-              <Grid container spacing={2}>
-                {(plan.phases || []).slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map((phase, index) => (
-                  <Grid item xs={12} md={6} key={phase._id || `${phase.title}-${index}`}>
-                    <Panel interactive onClick={() => openPhase(phase)} sx={{ height: '100%' }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                        <Typography variant='h6'>{phase.title}</Typography>
-                        <StatusBadge label={phase.status} tone={phase.status === 'complete' ? 'positive' : phase.status === 'current' ? 'warning' : 'neutral'} />
-                      </Box>
-                      <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>{phase.description || 'No description'}</Typography>
-                      {phase.targetDate && <Typography variant='caption' color='text.secondary'>Target: {new Date(phase.targetDate).toLocaleDateString()}</Typography>}
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
-                        <Box>
-                          <IconButton aria-label='Move phase up' disabled={index === 0 || saving} onClick={(event) => { event.stopPropagation(); reorderPhase(index, -1); }}><ArrowUpIcon /></IconButton>
-                          <IconButton aria-label='Move phase down' disabled={index === plan.phases.length - 1 || saving} onClick={(event) => { event.stopPropagation(); reorderPhase(index, 1); }}><ArrowDownIcon /></IconButton>
-                        </Box>
-                        {phase.status === 'current' && (
-                          <Button size='small' startIcon={<CheckIcon />} onClick={(event) => { event.stopPropagation(); completePhase(phase); }} disabled={saving}>Complete</Button>
-                        )}
-                      </Box>
-                    </Panel>
-                  </Grid>
-                ))}
-              </Grid>
+              {[
+                ['Current phase', 'current'],
+                ['Upcoming phases', 'upcoming'],
+                ['Completed phases', 'complete'],
+              ].map(([title, status]) => {
+                const sorted = (plan.phases || [])
+                  .slice()
+                  .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+                const phases = sorted.filter((phase) => phase.status === status);
+                return (
+                  <Box key={status} sx={{ mb: 3 }}>
+                    <SectionHeader title={title} description={`${phases.length} phase${phases.length === 1 ? '' : 's'}`} />
+                    {phases.length === 0 ? (
+                      <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>
+                        No {title.toLowerCase()}.
+                      </Typography>
+                    ) : (
+                      <Grid container spacing={2} sx={{ mt: 0 }}>
+                        {phases.map((phase) => {
+                          const index = sorted.findIndex((item) => item._id === phase._id);
+                          const completedTasks = (phase.tasks || []).filter((task) => task.complete).length;
+                          const taskCount = (phase.tasks || []).length;
+                          return (
+                            <Grid item xs={12} md={6} key={phase._id || `${phase.title}-${index}`}>
+                              <Panel interactive onClick={() => openPhase(phase)} sx={{ height: '100%' }}>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                                  <Typography variant='h6'>{phase.title}</Typography>
+                                  <StatusBadge
+                                    label={status === 'complete' ? 'Complete' : status === 'current' ? 'Current' : 'Upcoming'}
+                                    tone={status === 'complete' ? 'positive' : status === 'current' ? 'warning' : 'neutral'}
+                                  />
+                                </Box>
+                                <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>{phase.description || 'No description'}</Typography>
+                                {taskCount > 0 && (
+                                  <Typography variant='caption' color='text.secondary'>
+                                    {completedTasks} / {taskCount} tasks complete
+                                  </Typography>
+                                )}
+                                {phase.targetDate && (
+                                  <Typography variant='caption' color='text.secondary' sx={{ display: 'block' }}>
+                                    Target: {new Date(phase.targetDate).toLocaleDateString()}
+                                  </Typography>
+                                )}
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
+                                  <Box>
+                                    <IconButton aria-label='Move phase up' disabled={index <= 0 || saving} onClick={(event) => { event.stopPropagation(); reorderPhase(sorted.indexOf(phase), -1); }}><ArrowUpIcon /></IconButton>
+                                    <IconButton aria-label='Move phase down' disabled={index >= sorted.length - 1 || saving} onClick={(event) => { event.stopPropagation(); reorderPhase(sorted.indexOf(phase), 1); }}><ArrowDownIcon /></IconButton>
+                                  </Box>
+                                  {phase.status === 'current' && (
+                                    <Button size='small' startIcon={<CheckIcon />} onClick={(event) => { event.stopPropagation(); completePhase(phase); }} disabled={saving}>Complete</Button>
+                                  )}
+                                </Box>
+                              </Panel>
+                            </Grid>
+                          );
+                        })}
+                      </Grid>
+                    )}
+                  </Box>
+                );
+              })}
             </>
           )}
         </>
@@ -271,9 +325,16 @@ export default function DevelopmentPlanPage() {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(phaseDialog)} onClose={() => setPhaseDialog(null)} fullWidth maxWidth='sm'>
-        <DialogTitle>{phaseDialog?._id ? 'Review phase' : 'Add phase'}</DialogTitle>
-        <DialogContent sx={{ pt: '12px !important', display: 'grid', gap: 2 }}>
+      <Drawer
+        anchor='right'
+        open={Boolean(phaseDialog)}
+        onClose={closePhase}
+        PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3 } }}
+      >
+        <Typography component='h2' variant='h5' sx={{ mb: 2 }}>
+          {phaseDialog?._id ? 'Review phase' : 'Add phase'}
+        </Typography>
+        <Box sx={{ display: 'grid', gap: 2 }}>
           <TextField label='Phase title' value={phaseDialog?.title || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, title: event.target.value })} />
           <TextField multiline minRows={2} label='Description' value={phaseDialog?.description || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, description: event.target.value })} />
           <TextField select label='Status' value={phaseDialog?.status || 'upcoming'} onChange={(event) => setPhaseDialog({ ...phaseDialog, status: event.target.value })}>
@@ -285,14 +346,54 @@ export default function DevelopmentPlanPage() {
           <TextField multiline minRows={3} label='Completion criteria (one per line)' value={phaseDialog?.completionCriteria || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, completionCriteria: event.target.value })} />
           <TextField type='date' label='Start date' InputLabelProps={{ shrink: true }} value={phaseDialog?.startDate ? String(phaseDialog.startDate).slice(0, 10) : ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, startDate: event.target.value || null })} />
           <TextField type='date' label='Target date' InputLabelProps={{ shrink: true }} value={phaseDialog?.targetDate ? String(phaseDialog.targetDate).slice(0, 10) : ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, targetDate: event.target.value || null })} />
+          <Typography variant='subtitle2'>Tasks</Typography>
+          {(phaseDialog?.tasks || []).map((task, index) => (
+            <FormControlLabel
+              key={`${task.title}-${index}`}
+              control={
+                <Checkbox
+                  checked={Boolean(task.complete)}
+                  onChange={(event) => setPhaseDialog((current) => ({
+                    ...current,
+                    tasks: current.tasks.map((item, taskIndex) =>
+                      taskIndex === index ? { ...item, complete: event.target.checked } : item
+                    ),
+                  }))}
+                />
+              }
+              label={task.title}
+            />
+          ))}
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <TextField
+              fullWidth
+              size='small'
+              label='New task'
+              value={taskDraft}
+              onChange={(event) => setTaskDraft(event.target.value)}
+            />
+            <Button
+              variant='outlined'
+              disabled={!taskDraft.trim()}
+              onClick={() => {
+                setPhaseDialog((current) => ({
+                  ...current,
+                  tasks: [...(current.tasks || []), { title: taskDraft.trim(), complete: false }],
+                }));
+                setTaskDraft('');
+              }}
+            >
+              Add
+            </Button>
+          </Box>
           <TextField multiline minRows={3} label='Notes' value={phaseDialog?.notes || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, notes: event.target.value })} />
           <TextField multiline minRows={3} label='Lessons learned' value={phaseDialog?.lessonsLearned || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, lessonsLearned: event.target.value })} />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPhaseDialog(null)}>Cancel</Button>
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 3 }}>
+          <Button onClick={closePhase}>Cancel</Button>
           <Button variant='contained' disabled={!phaseDialog?.title?.trim() || saving} onClick={savePhase}>Save phase</Button>
-        </DialogActions>
-      </Dialog>
+        </Box>
+      </Drawer>
     </Box>
   );
 }
