@@ -37,15 +37,7 @@ const TARGET_FIELDS = [
   { key: 'notes', label: 'Notes', required: false },
 ];
 
-const STAGES = [
-  'Upload',
-  'Detect',
-  'Map',
-  'Validate',
-  'Review',
-  'Import',
-  'Results',
-];
+const STAGES = ['Validate', 'Review', 'Confirm', 'Complete'];
 
 export default function ImportPage() {
   const [activeStep, setActiveStep] = useState(0);
@@ -68,23 +60,13 @@ export default function ImportPage() {
   const [mapping, setMapping] = useState({});
   const [importMode, setImportMode] = useState('trade');
   const [executionSummary, setExecutionSummary] = useState(null);
+  const [validationSummary, setValidationSummary] = useState(null);
   const [validationErrors, setValidationErrors] = useState([]);
   const [validationWarnings, setValidationWarnings] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [job, setJob] = useState(null);
-  const visualStage =
-    activeStep === 0
-      ? loading
-        ? 1
-        : 0
-      : activeStep === 1
-        ? 2
-        : activeStep === 2
-          ? loading
-            ? 5
-            : 4
-          : 6;
+  const visualStage = activeStep;
   const failedRows = job?.rows?.filter((row) => row.outcome === 'error') || [];
   const hasErrorField = failedRows.some((row) => row.field !== undefined);
   const hasErrorValue = failedRows.some((row) => row.value !== undefined);
@@ -136,6 +118,7 @@ export default function ImportPage() {
       setMapping(data.suggestedMapping || {});
       setImportMode(data.mode || 'trade');
       setExecutionSummary(data.executionSummary || null);
+      setValidationSummary(data.validationSummary || null);
       setValidationErrors(data.validationErrors || []);
       setValidationWarnings(data.validationWarnings || []);
       setActiveStep(1);
@@ -194,6 +177,7 @@ export default function ImportPage() {
     setMapping({});
     setImportMode('trade');
     setExecutionSummary(null);
+    setValidationSummary(null);
     setValidationErrors([]);
     setValidationWarnings([]);
     setJob(null);
@@ -242,9 +226,9 @@ export default function ImportPage() {
       {activeStep === 0 && (
         <Panel>
           <SectionHeader
-            eyebrow='Upload'
-            title='Choose source file'
-            description='Select the broker format, then provide its CSV export. The source file is not modified.'
+            eyebrow='Validate'
+            title='Choose file and destination'
+            description='Preview the broker file and detect valid, rejected, duplicate, or warning rows. No trades are committed in this step.'
           />
           <TextField
             select
@@ -344,7 +328,7 @@ export default function ImportPage() {
       {activeStep === 1 && (
         <Panel>
           <SectionHeader
-            eyebrow='Detect · Map'
+            eyebrow='Review'
             title={
               importMode === 'execution'
                 ? 'Execution format detected'
@@ -358,6 +342,9 @@ export default function ImportPage() {
           />
           {importMode === 'execution' ? (
             <>
+              <Alert severity='info' sx={{ mb: 2 }}>
+                Preview only — no executions or trades have been committed.
+              </Alert>
               <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
                 {totalRows} broker rows detected ·{' '}
                 {executionSummary?.executionsDetected ?? 0} valid executions ·{' '}
@@ -408,6 +395,16 @@ export default function ImportPage() {
             </>
           ) : (
             <>
+              <Alert severity='info' sx={{ mb: 2 }}>
+                Preview only — review field mapping and row counts before any trades are committed.
+              </Alert>
+              {validationSummary && (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+                  <StatusBadge label={`${validationSummary.validRows} valid rows`} tone='positive' />
+                  <StatusBadge label={`${validationSummary.invalidRows} invalid rows`} tone={validationSummary.invalidRows ? 'negative' : 'neutral'} />
+                  <StatusBadge label={`${validationSummary.duplicateRows} duplicate rows`} tone='warning' />
+                </Box>
+              )}
               <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
                 {totalRows} rows detected. Map each field to a column from your
                 file. Fields marked * are required — rows that fail to resolve
@@ -467,7 +464,7 @@ export default function ImportPage() {
       {activeStep === 2 && (
         <Panel>
           <SectionHeader
-            eyebrow='Validate · Review'
+            eyebrow='Confirm'
             title={
               importMode === 'execution'
                 ? 'Review detected executions'
@@ -475,26 +472,14 @@ export default function ImportPage() {
             }
             description={
               importMode === 'execution'
-                ? 'Choose the destination account. Thinkorswim fills will be added to the execution ledger and reconstructed using FIFO position accounting.'
-                : 'Choose the destination account and verify how the mapped values will be interpreted.'
+                ? 'Review the destination and Thinkorswim execution method. Nothing is committed until you confirm below.'
+                : 'Review the destination and mapped fields before committing interpreted trades.'
             }
           />
-          <TextField
-            select
-            label='Import into account'
-            value={accountId}
-            onChange={(e) => setAccountId(e.target.value)}
-            fullWidth
-            size='small'
-            required
-            sx={{ mb: 3, maxWidth: 320 }}
-          >
-            {accounts.map((a) => (
-              <MenuItem key={a._id} value={a._id}>
-                {a.name}
-              </MenuItem>
-            ))}
-          </TextField>
+          <Alert severity='warning' sx={{ mb: 3 }}>
+            Confirming will write the previewed file to {accounts.find((account) => account._id === accountId)?.name || 'the selected account'}.
+            Existing duplicates are skipped and cannot be silently merged.
+          </Alert>
 
           <Typography variant='body2' sx={{ mb: 1 }}>
             First {previewRows.length} of {totalRows}{' '}
@@ -543,6 +528,7 @@ export default function ImportPage() {
               variant='contained'
               onClick={runCommit}
               disabled={loading || !accountId}
+              aria-label={`Import ${totalRows} rows`}
             >
               {loading ? (
                 <CircularProgress size={18} />

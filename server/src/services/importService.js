@@ -78,12 +78,46 @@ export async function previewImport(
   }
 
   const { headers, rows } = await parseCsvBuffer(buffer);
+  const effectiveMapping = { ...adapter.defaultMapping };
+  let validRows = 0;
+  let invalidRows = 0;
+  let duplicates = 0;
+  for (const row of rows) {
+    const { payload, errors } = buildRowPayload(
+      row,
+      effectiveMapping,
+      adapter,
+      accountId
+    );
+    if (errors.length) {
+      invalidRows += 1;
+      continue;
+    }
+    validRows += 1;
+    if (accountId && userId) {
+      const existing = await Trade.findOne({
+        userId,
+        accountId,
+        sourceRowHash: payload.sourceRowHash,
+      }).lean();
+      if (existing) duplicates += 1;
+    }
+  }
   return {
     mode: 'trade',
     headers,
     totalRows: rows.length,
     previewRows: rows.slice(0, 10),
     suggestedMapping: adapter.defaultMapping,
+    executionSummary: null,
+    validationSummary: {
+      validRows,
+      invalidRows,
+      duplicateRows: duplicates,
+      warningRows: 0,
+    },
+    validationErrors: [],
+    validationWarnings: [],
   };
 }
 
