@@ -57,8 +57,8 @@ export const NAVIGATION_GROUPS = [
     items: [
       { to: routes.replay, label: 'Replay', icon: ReplayIcon },
       { to: routes.backtesting, label: 'Backtesting', icon: BacktestIcon },
-      { to: routes.setupLab, label: 'Setup Lab', icon: SetupLabIcon },
-      { to: routes.evaluationReadiness, label: 'Evaluation Readiness', icon: ReadinessIcon },
+      { to: routes.setupLab, label: 'Setup Lab', icon: SetupLabIcon, roles: ['ROOT'] },
+      { to: routes.evaluationReadiness, label: 'Evaluation Readiness', icon: ReadinessIcon, roles: ['ROOT'] },
       { to: routes.risk, label: 'Risk', icon: RiskIcon },
     ],
   },

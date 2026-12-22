@@ -2,12 +2,23 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import DailyProcessPage from './DailyProcessPage';
+import DailyProcessPage from '@/pages/DailyProcess/DailyProcessPage';
 import * as dailyProcessApi from '@/services/dailyProcessService';
 
 vi.mock('@/services/dailyProcessService', () => ({
   fetchDailyProcess: vi.fn(),
   saveDailyProcess: vi.fn(),
+}));
+vi.mock('@/services/riskService', () => ({
+  fetchRiskDashboard: vi.fn().mockResolvedValue({
+    settings: {
+      maxDailyLoss: 500,
+      maxWeeklyLoss: 1500,
+      maxTradesPerDay: 3,
+      maxRiskPerTrade: 100,
+      maxConsecutiveLosses: 3,
+    },
+  }),
 }));
 
 function renderPage() {
@@ -25,7 +36,9 @@ describe('DailyProcessPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Premarket & daily review' })).toBeVisible();
     expect(screen.getByText('Premarket preparation')).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Rules of engagement' })).toBeVisible();
+    expect(screen.getByLabelText('Confirm you are fit to trade today')).toBeInTheDocument();
+    expect(screen.getByText('Risk limit policy')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Psychological preparation' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Risk and readiness' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Post-market review' })).toBeVisible();
     expect(screen.getByLabelText('What went right')).toBeVisible();

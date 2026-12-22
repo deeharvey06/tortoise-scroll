@@ -1,11 +1,16 @@
 import { z } from 'zod';
 import DailyProcess from '../models/DailyProcess.js';
 import { ownedFilter } from '../utils/ownership.js';
+import Account from '../models/Account.js';
+import { computeRiskDashboard } from '../services/riskDashboardService.js';
+import { syncDailyProcessJournalEntry } from '../services/dailyProcessJournal.js';
 
 const text = (max) => z.string().max(max).default('');
 const processSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   premarket: z.object({
+    fitToTrade: z.boolean().default(false),
+    fitToTradeReason: text(500),
     timeframeReview: z.boolean(),
     patternsReviewed: z.boolean(),
     newsReviewed: z.boolean(),
@@ -35,10 +40,11 @@ const processSchema = z.object({
     whatWentWrong: text(2000),
     oneImprovement: text(1000),
   }),
+  accountId: z.string().optional().nullable(),
 });
 
 function completionFor(value) {
-  const premarket = value.premarket.timeframeReview && value.premarket.patternsReviewed && value.premarket.newsReviewed;
+  const premarket = value.premarket.fitToTrade && value.premarket.timeframeReview && value.premarket.patternsReviewed && value.premarket.newsReviewed;
   const rulesOfEngagement = Object.values(value.rulesOfEngagement).every(Boolean);
   const riskControls = Object.values(value.riskControls).every(Boolean);
   const postmarket = Object.values(value.postmarket).every(Boolean);
@@ -48,6 +54,8 @@ function completionFor(value) {
 const emptyProcess = (date) => ({
   date,
   premarket: {
+    fitToTrade: false,
+    fitToTradeReason: '',
     timeframeReview: false,
     patternsReviewed: false,
     newsReviewed: false,
@@ -84,16 +92,38 @@ export async function getDailyProcess(req, res) {
   const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query.date);
   const record = await DailyProcess.findOne(ownedFilter(req, { date })).lean();
   if (!record) return res.json(emptyProcess(date));
-  res.json({ ...record, completion: record.completion || completionFor(record) });
+  const response = { ...record, completion: record.completion || completionFor(record) };
+  await syncDailyProcessJournalEntry(req, record);
+  res.json(response);
 }
 
 export async function saveDailyProcess(req, res) {
   const value = processSchema.parse(req.body);
+  let accountId = null;
+  if (value.accountId) {
+    const account = await Account.findOne(ownedFilter(req, { _id: value.accountId }));
+    if (!account) {
+      res.status(404);
+      throw new Error('Account not found');
+    }
+    accountId = account._id;
+  }
+  const dashboard = await computeRiskDashboard(accountId ? String(accountId) : null, req.user.id);
+  const { accountId: _ignored, ...process } = value;
   const record = await DailyProcess.findOneAndUpdate(
     ownedFilter(req, { date: value.date }),
-    { $set: { ...value, completion: completionFor(value) }, $setOnInsert: { userId: req.user.id } },
+    {
+      $set: {
+        ...process,
+        accountId,
+        riskSnapshot: { ...dashboard, syncedAt: new Date().toISOString() },
+        completion: completionFor(process),
+      },
+      $setOnInsert: { userId: req.user.id },
+    },
     { upsert: true, new: true, runValidators: true }
   ).lean();
+  await syncDailyProcessJournalEntry(req, record);
   res.json(record);
 }
 

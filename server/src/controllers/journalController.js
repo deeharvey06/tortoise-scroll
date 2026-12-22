@@ -11,6 +11,7 @@ import {
 } from '../utils/ownership.js';
 import Account from '../models/Account.js';
 import Trade from '../models/Trade.js';
+import { syncAllDailyProcessJournalEntries } from '../services/dailyProcessJournal.js';
 
 async function validateLinks(req, input) {
   if (
@@ -36,6 +37,7 @@ function resNotFound() {
 
 export async function listEntries(req, res) {
   const { type, dateFrom, dateTo } = req.query;
+  await syncAllDailyProcessJournalEntries(req);
   const query = ownedFilter(req);
 
   if (type) query.type = type;

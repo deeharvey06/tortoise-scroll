@@ -14,10 +14,12 @@ import PageHeader from '@/components/PageHeader';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { ErrorState, LoadingState, MetricCard, Panel, SectionHeader } from '@/components/ui';
 import * as dailyProcessApi from '@/services/dailyProcessService';
+import * as riskApi from '@/services/riskService';
+import { useFilterStore } from '@/store/useFilterStore';
 
 const emptyRecord = (date) => ({
   date,
-  premarket: { timeframeReview: false, patternsReviewed: false, newsReviewed: false, marketContext: '', alwaysIn: '', pullbackDepth: '', keyLevels: '', bias: '', invalidation: '' },
+  premarket: { fitToTrade: false, fitToTradeReason: '', timeframeReview: false, patternsReviewed: false, newsReviewed: false, marketContext: '', alwaysIn: '', pullbackDepth: '', keyLevels: '', bias: '', invalidation: '' },
   rulesOfEngagement: { allowedSetups: '', entryTrigger: '', stopAndManagement: '', noTradeConditions: '' },
   riskControls: { riskConfirmed: false, dailyLimitConfirmed: false, tradeCountConfirmed: false, sessionEndConfirmed: false, readyToTrade: false },
   postmarket: { marketRead: '', whatWentRight: '', whatWentWrong: '', oneImprovement: '' },
@@ -42,12 +44,14 @@ function mergeRecord(record, date) {
 }
 
 export default function DailyProcessPage() {
+  const accountId = useFilterStore((state) => state.accountId);
   const [date, setDate] = useState(localDate);
   const [record, setRecord] = useState(() => emptyRecord(localDate()));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState('');
+  const [riskDashboard, setRiskDashboard] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -60,10 +64,19 @@ export default function DailyProcessPage() {
     return () => { active = false; };
   }, [date]);
 
-  const premarketChecks = useMemo(() => ['timeframeReview', 'patternsReviewed', 'newsReviewed'].filter((key) => record.premarket[key]).length, [record]);
+  useEffect(() => {
+    let active = true;
+    riskApi
+      .fetchRiskDashboard(accountId || undefined)
+      .then((data) => active && setRiskDashboard(data))
+      .catch(() => active && setRiskDashboard(null));
+    return () => { active = false; };
+  }, [accountId]);
+
+  const premarketChecks = useMemo(() => ['fitToTrade', 'timeframeReview', 'patternsReviewed', 'newsReviewed'].filter((key) => record.premarket[key]).length, [record]);
   const riskChecks = useMemo(() => ['riskConfirmed', 'dailyLimitConfirmed', 'tradeCountConfirmed', 'sessionEndConfirmed', 'readyToTrade'].filter((key) => record.riskControls[key]).length, [record]);
   const completion = useMemo(() => {
-    const premarket = ['timeframeReview', 'patternsReviewed', 'newsReviewed'].every((key) => record.premarket[key]);
+    const premarket = ['fitToTrade', 'timeframeReview', 'patternsReviewed', 'newsReviewed'].every((key) => record.premarket[key]);
     const rulesOfEngagement = Object.values(record.rulesOfEngagement).every(Boolean);
     const riskControls = Object.values(record.riskControls).every(Boolean);
     const postmarket = Object.values(record.postmarket).every(Boolean);
@@ -76,7 +89,10 @@ export default function DailyProcessPage() {
     setSaving(true);
     setError(null);
     try {
-      const saved = await dailyProcessApi.saveDailyProcess(record);
+      const saved = await dailyProcessApi.saveDailyProcess({
+        ...record,
+        accountId: accountId || null,
+      });
       setRecord(mergeRecord(saved, date));
       setToast('Daily process saved');
     } catch (requestError) {
@@ -102,7 +118,7 @@ export default function DailyProcessPage() {
       </Box>
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={6} md={3}><MetricCard label='Premarket checks' value={`${premarketChecks} / 3`} /></Grid>
+        <Grid item xs={6} md={3}><MetricCard label='Premarket checks' value={`${premarketChecks} / 4`} /></Grid>
         <Grid item xs={6} md={3}><MetricCard label='Risk controls' value={`${riskChecks} / 5`} /></Grid>
         <Grid item xs={6} md={3}><MetricCard label='Rules of engagement' value={completion.rulesOfEngagement ? 'Complete' : 'In progress'} /></Grid>
         <Grid item xs={6} md={3}><MetricCard label='Daily completion' value={completion.complete ? 'Complete' : 'In progress'} /></Grid>
@@ -111,10 +127,27 @@ export default function DailyProcessPage() {
       <Panel sx={{ mb: 3 }}>
         <SectionHeader title='Premarket preparation' description='Complete these notes before the trading window so your plan is explicit before price moves.' />
         <FormGroup row sx={{ mt: 2, gap: { xs: 0, sm: 2 } }}>
+          <FormControlLabel
+            control={<Checkbox checked={record.premarket.fitToTrade} onChange={(event) => update('premarket', 'fitToTrade', event.target.checked)} />}
+            label='Confirm you are fit to trade today'
+          />
           <FormControlLabel control={<Checkbox checked={record.premarket.timeframeReview} onChange={(event) => update('premarket', 'timeframeReview', event.target.checked)} />} label='Timeframes reviewed' />
           <FormControlLabel control={<Checkbox checked={record.premarket.patternsReviewed} onChange={(event) => update('premarket', 'patternsReviewed', event.target.checked)} />} label='Patterns reviewed' />
           <FormControlLabel control={<Checkbox checked={record.premarket.newsReviewed} onChange={(event) => update('premarket', 'newsReviewed', event.target.checked)} />} label='News reviewed' />
         </FormGroup>
+        <Typography variant='body2' color='warning.main' sx={{ mt: 1 }}>
+          If you are sick, rushed, or distracted by work, sit out and journal instead.
+        </Typography>
+        {!record.premarket.fitToTrade && (
+          <TextField
+            fullWidth
+            label='Fit-to-trade note'
+            value={record.premarket.fitToTradeReason}
+            onChange={(event) => update('premarket', 'fitToTradeReason', event.target.value)}
+            placeholder='Reason for sitting out or what needs to change'
+            sx={{ mt: 2 }}
+          />
+        )}
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Market context' value={record.premarket.marketContext} onChange={(event) => update('premarket', 'marketContext', event.target.value)} /></Grid>
           <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Key levels' value={record.premarket.keyLevels} onChange={(event) => update('premarket', 'keyLevels', event.target.value)} /></Grid>
@@ -126,13 +159,30 @@ export default function DailyProcessPage() {
       </Panel>
 
       <Panel sx={{ mb: 3 }}>
-        <SectionHeader title='Rules of engagement' description='Write the conditions that make a trade valid, how it is managed, and when standing aside is the correct decision.' />
+        <SectionHeader title='Psychological preparation' description='Review declarative trading rules and IF/THEN responses before the session.' />
         <Grid container spacing={2} sx={{ mt: 0 }}>
-          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Allowed setups' value={record.rulesOfEngagement.allowedSetups} onChange={(event) => update('rulesOfEngagement', 'allowedSetups', event.target.value)} /></Grid>
-          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Entry trigger' value={record.rulesOfEngagement.entryTrigger} onChange={(event) => update('rulesOfEngagement', 'entryTrigger', event.target.value)} /></Grid>
-          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Stop and management plan' value={record.rulesOfEngagement.stopAndManagement} onChange={(event) => update('rulesOfEngagement', 'stopAndManagement', event.target.value)} /></Grid>
-          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='No-trade conditions' value={record.rulesOfEngagement.noTradeConditions} onChange={(event) => update('rulesOfEngagement', 'noTradeConditions', event.target.value)} /></Grid>
+          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='IF/THEN — valid setup, hesitation, or entry missed' value={record.rulesOfEngagement.allowedSetups} onChange={(event) => update('rulesOfEngagement', 'allowedSetups', event.target.value)} /></Grid>
+          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='IF/THEN — entry trigger and execution' value={record.rulesOfEngagement.entryTrigger} onChange={(event) => update('rulesOfEngagement', 'entryTrigger', event.target.value)} /></Grid>
+          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Declarative rules — stop and management' value={record.rulesOfEngagement.stopAndManagement} onChange={(event) => update('rulesOfEngagement', 'stopAndManagement', event.target.value)} /></Grid>
+          <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={3} label='Declarative rules — no-trade conditions' value={record.rulesOfEngagement.noTradeConditions} onChange={(event) => update('rulesOfEngagement', 'noTradeConditions', event.target.value)} /></Grid>
         </Grid>
+      </Panel>
+
+      <Panel sx={{ mb: 3 }}>
+        <SectionHeader title='Risk limit policy' description='The limits below come from the authoritative Risk configuration.' />
+        {riskDashboard?.settings ? (
+          <Grid container spacing={2} sx={{ mt: 0 }}>
+            <Grid item xs={12} sm={6}><MetricCard label='Max daily loss' value={riskDashboard.settings.maxDailyLoss == null ? 'Not configured' : `$${Number(riskDashboard.settings.maxDailyLoss).toFixed(2)}`} /></Grid>
+            <Grid item xs={12} sm={6}><MetricCard label='Max risk per trade' value={riskDashboard.settings.maxRiskPerTrade == null ? 'Not configured' : `$${Number(riskDashboard.settings.maxRiskPerTrade).toFixed(2)}`} /></Grid>
+            <Grid item xs={12} sm={6}><MetricCard label='Max trades per day' value={riskDashboard.settings.maxTradesPerDay == null ? 'Not configured' : String(riskDashboard.settings.maxTradesPerDay)} /></Grid>
+            <Grid item xs={12} sm={6}><MetricCard label='Max consecutive losses' value={riskDashboard.settings.maxConsecutiveLosses == null ? 'Not configured' : String(riskDashboard.settings.maxConsecutiveLosses)} /></Grid>
+          </Grid>
+        ) : (
+          <Box sx={{ mt: 2 }}>
+            <Typography variant='body2' color='text.secondary'>No risk policy is configured for this account or the global fallback.</Typography>
+            <Button size='small' href='/risk' sx={{ mt: 1 }}>Configure risk limits</Button>
+          </Box>
+        )}
       </Panel>
 
       <Panel sx={{ mb: 3 }}>

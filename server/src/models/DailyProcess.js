@@ -6,7 +6,11 @@ const dailyProcessSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     date: { type: String, required: true },
+    accountId: { type: Schema.Types.ObjectId, ref: 'Account', default: null },
+    riskSnapshot: { type: Schema.Types.Mixed, default: undefined },
     premarket: {
+      fitToTrade: { type: Boolean, default: false },
+      fitToTradeReason: { type: String, default: '', maxlength: 500 },
       timeframeReview: { type: Boolean, default: false },
       patternsReviewed: { type: Boolean, default: false },
       newsReviewed: { type: Boolean, default: false },

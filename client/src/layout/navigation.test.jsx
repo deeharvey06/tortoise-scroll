@@ -33,6 +33,7 @@ describe('application navigation', () => {
       '/replay',
       '/backtesting',
       '/setup-lab',
+      '/evaluation-readiness',
       '/risk',
       '/ai-partner',
       '/import',
@@ -47,6 +48,12 @@ describe('application navigation', () => {
       (item) => item.to === '/knowledge'
     );
     expect(item.roles).toEqual(['ROOT']);
+  });
+
+  it('restricts unfinished development tools to ROOT', () => {
+    const items = NAVIGATION_GROUPS.flatMap((group) => group.items);
+    expect(items.find((item) => item.to === '/setup-lab').roles).toEqual(['ROOT']);
+    expect(items.find((item) => item.to === '/evaluation-readiness').roles).toEqual(['ROOT']);
   });
 
   it('provides workspace titles for index and detail routes', () => {
