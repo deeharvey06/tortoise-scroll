@@ -34,12 +34,13 @@ describe('DailyProcessPage', () => {
     dailyProcessApi.fetchDailyProcess.mockResolvedValue({});
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'Premarket & daily review' })).toBeVisible();
-    expect(screen.getByText('Premarket preparation')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Daily trading readiness' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Prepare before the market moves' })).toBeVisible();
     expect(screen.getByLabelText('Confirm you are fit to trade today')).toBeInTheDocument();
-    expect(screen.getByText('Risk limit policy')).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Psychological preparation' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Risk and readiness' })).toBeVisible();
+    fireEvent.click(screen.getByRole('tab', { name: '2. Ready' }));
+    expect(screen.getByRole('heading', { name: 'IF/THEN rules' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Risk limit policy' })).toBeVisible();
+    fireEvent.click(screen.getByRole('tab', { name: '3. Review' }));
     expect(screen.getByRole('heading', { name: 'Post-market review' })).toBeVisible();
     expect(screen.getByLabelText('What went right')).toBeVisible();
     expect(screen.getByLabelText('What went wrong')).toBeVisible();
@@ -50,7 +51,7 @@ describe('DailyProcessPage', () => {
     dailyProcessApi.fetchDailyProcess.mockResolvedValue({});
     dailyProcessApi.saveDailyProcess.mockResolvedValue({});
     renderPage();
-    await screen.findByRole('heading', { name: 'Premarket & daily review' });
+    await screen.findByRole('heading', { name: 'Daily trading readiness' });
     fireEvent.click(screen.getByLabelText('Timeframes reviewed'));
     fireEvent.click(screen.getByRole('button', { name: 'Save daily process' }));
 

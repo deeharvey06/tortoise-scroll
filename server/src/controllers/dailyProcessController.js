@@ -44,10 +44,18 @@ const processSchema = z.object({
 });
 
 function completionFor(value) {
-  const premarket = value.premarket.fitToTrade && value.premarket.timeframeReview && value.premarket.patternsReviewed && value.premarket.newsReviewed;
-  const rulesOfEngagement = Object.values(value.rulesOfEngagement).every(Boolean);
+  const premarket =
+    value.premarket.fitToTrade &&
+    value.premarket.timeframeReview &&
+    value.premarket.patternsReviewed &&
+    value.premarket.newsReviewed;
+  const rulesOfEngagement = Object.values(value.rulesOfEngagement).every(
+    (item) => item.trim().length > 0
+  );
   const riskControls = Object.values(value.riskControls).every(Boolean);
-  const postmarket = Object.values(value.postmarket).every(Boolean);
+  const postmarket = Object.values(value.postmarket).every(
+    (item) => item.trim().length > 0
+  );
   return { premarket, rulesOfEngagement, riskControls, postmarket, complete: premarket && rulesOfEngagement && riskControls && postmarket };
 }
 
@@ -92,9 +100,7 @@ export async function getDailyProcess(req, res) {
   const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query.date);
   const record = await DailyProcess.findOne(ownedFilter(req, { date })).lean();
   if (!record) return res.json(emptyProcess(date));
-  const response = { ...record, completion: record.completion || completionFor(record) };
-  await syncDailyProcessJournalEntry(req, record);
-  res.json(response);
+  res.json({ ...record, completion: record.completion || completionFor(record) });
 }
 
 export async function saveDailyProcess(req, res) {
@@ -123,8 +129,8 @@ export async function saveDailyProcess(req, res) {
     },
     { upsert: true, new: true, runValidators: true }
   ).lean();
-  await syncDailyProcessJournalEntry(req, record);
-  res.json(record);
+  const journalEntry = await syncDailyProcessJournalEntry(req, record);
+  res.json({ ...record, journalEntryId: journalEntry?._id || null });
 }
 
 export default { getDailyProcess, saveDailyProcess };

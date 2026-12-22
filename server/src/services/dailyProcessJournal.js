@@ -19,6 +19,22 @@ function journalContent(record) {
 
 export async function syncDailyProcessJournalEntry(req, record) {
   if (!record?.date) return null;
+  const existing = await JournalEntry.findOne(
+    ownedFilter(req, { sourceType: 'daily-process', sourceId: record._id })
+  ).lean();
+  if (existing) {
+    return JournalEntry.findOneAndUpdate(
+      ownedFilter(req, { _id: existing._id }),
+      {
+        $set: {
+          preparation: record,
+          accountId: record.accountId || null,
+          date: journalDate(record.date),
+        },
+      },
+      { new: true }
+    ).lean();
+  }
   const payload = ownedPayload(req, {
     sourceType: 'daily-process',
     sourceId: record._id,
@@ -27,6 +43,7 @@ export async function syncDailyProcessJournalEntry(req, record) {
     title: `Daily Process — ${record.date}`,
     content: journalContent(record),
     preparation: record,
+    accountId: record.accountId || null,
   });
   return JournalEntry.findOneAndUpdate(
     ownedFilter(req, { sourceType: 'daily-process', sourceId: record._id }),
