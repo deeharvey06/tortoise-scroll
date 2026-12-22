@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Grid from '@mui/material/Grid';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+  Typography,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import ArchiveIcon from '@mui/icons-material/ArchiveOutlined';
+import ArrowDownIcon from '@mui/icons-material/ArrowDownward';
+import ArrowUpIcon from '@mui/icons-material/ArrowUpward';
 import CheckIcon from '@mui/icons-material/CheckCircleOutline';
-import LockIcon from '@mui/icons-material/LockOutlined';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-
 import PageHeader from '@/components/PageHeader';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import {
+  EmptyState,
   ErrorState,
   LoadingState,
   MetricCard,
@@ -18,149 +28,271 @@ import {
   SectionHeader,
   StatusBadge,
 } from '@/components/ui';
-import * as developmentPlanApi from '@/services/developmentPlanService';
+import * as planApi from '@/services/developmentPlanService';
 
-const PHASES = [
-  ['Operating process', 'Build a repeatable premarket, trading, and post-session routine.', ['Document 10 consecutive sessions', 'Complete an end-of-day journal entry'], '10 consecutive sessions with documented preparation and review'],
-  ['Market context', 'Classify trend, range, breakout, reversal, and transition conditions.', ['Label 50 saved chart examples', 'State context in one sentence within 30 seconds'], '50 labeled examples with appropriate and inappropriate trade types explained'],
-  ['Primary setup', 'Specialize in with-trend H2/L2 pullbacks before expanding setup types.', ['Collect 30 good, poor, and missed examples', 'Log simulated trades with the checklist'], '30+ simulated trades with at least 90% checklist adherence'],
-  ['Execution and management', 'Execute valid setups promptly and manage them according to the written plan.', ['Complete 20 timed Replay exercises', 'Practice structural stops and planned exits'], '90% management adherence, zero mental stops, and zero stop widening'],
-  ['Ranges and failed breakouts', 'Recognize trapped traders, failed breakouts, and range transitions.', ['Annotate 30 failed breakouts or range traps', 'Record context, entry, and outcome'], '30 annotated examples before live use'],
-  ['The open', 'Study opening reversals, breakouts, and the transition into established structure.', ['Compare results before and after 7:30 AM PT', 'Compare observe-first and trade-from-open practice'], 'Documented comparisons across opening conditions'],
-  ['Evaluation readiness', 'Demonstrate stable execution, risk compliance, and reliable journaling.', ['Review at least 30 documented trades', 'Verify current account rules and drawdown limits'], 'Positive expectancy interpreted cautiously with no recurring risk violations'],
-  ['Professional development', 'Expand complexity only when the core process is independently repeatable.', ['Review advanced context and management patterns', 'Run quarterly strategy reviews'], 'Standard of independence demonstrated across environments'],
-].map(([title, objective, assignments, gate], index) => ({
-  number: index + 1,
-  title,
-  objective,
-  assignments,
-  gate,
-}));
+const blankPlan = () => ({ name: '', description: '', status: 'active', active: true, phases: [] });
 
-function normalizePlan(plan) {
-  const saved = new Map((plan?.phases || []).map((phase) => [phase.phaseNumber, phase]));
+function blankPhase(index) {
   return {
-    currentPhase: plan?.currentPhase || 1,
-    phases: PHASES.map((phase) => ({
-      phaseNumber: phase.number,
-      status: saved.get(phase.number)?.status || (phase.number === 1 ? 'current' : 'locked'),
-      notes: saved.get(phase.number)?.notes || '',
-    })),
+    title: `Phase ${index + 1}`,
+    description: '',
+    objectives: [],
+    learningObjectives: [],
+    tasks: [],
+    milestones: [],
+    completionCriteria: [],
+    status: index === 0 ? 'current' : 'upcoming',
+    startDate: null,
+    targetDate: null,
+    completedAt: null,
+    notes: '',
+    lessonsLearned: '',
+    reviewHistory: [],
   };
 }
 
+function normalizePlans(data) {
+  if (Array.isArray(data)) return data;
+  if (data?.phases) {
+    return [{ _id: data._id || 'legacy', name: 'My Development Plan', description: '', status: 'active', active: true, ...data }];
+  }
+  return [];
+}
+
 export default function DevelopmentPlanPage() {
-  const [plan, setPlan] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState('');
+  const [planDialog, setPlanDialog] = useState(null);
+  const [phaseDialog, setPhaseDialog] = useState(null);
 
-  useEffect(() => {
-    let active = true;
-    developmentPlanApi.fetchDevelopmentPlan()
-      .then((data) => active && setPlan(normalizePlan(data)))
-      .catch((requestError) => active && setError(requestError.message))
-      .finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, []);
-
-  const currentPhase = useMemo(
-    () => PHASES.find((phase) => phase.number === plan?.currentPhase) || PHASES[0],
-    [plan?.currentPhase]
-  );
-
-  const updatePhase = (phaseNumber, changes) => {
-    setPlan((current) => ({
-      ...current,
-      phases: current.phases.map((phase) => phase.phaseNumber === phaseNumber ? { ...phase, ...changes } : phase),
-    }));
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = normalizePlans(await planApi.fetchDevelopmentPlans());
+      setPlans(data);
+      setSelectedId((current) => current || data.find((plan) => plan.active)?._id || data[0]?._id || null);
+    } catch (requestError) {
+      setError(requestError.response?.data?.error?.message || requestError.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const save = async (nextPlan = plan, message = 'Development plan saved') => {
+  useEffect(() => { load(); }, []);
+
+  const plan = useMemo(
+    () => plans.find((item) => item._id === selectedId) || plans[0] || null,
+    [plans, selectedId]
+  );
+
+  const persistPlan = async (nextPlan, message = 'Development plan saved') => {
     setSaving(true);
     setError(null);
     try {
-      const saved = await developmentPlanApi.saveDevelopmentPlan(nextPlan);
-      setPlan(normalizePlan(saved));
+      const saved = nextPlan._id
+        ? await planApi.updateDevelopmentPlan(nextPlan._id, nextPlan)
+        : await planApi.createDevelopmentPlan(nextPlan);
+      setPlans((current) => nextPlan._id
+        ? current.map((item) => item._id === saved._id ? saved : item)
+        : [...current, saved]);
+      setSelectedId(saved._id);
       setToast(message);
     } catch (requestError) {
       setError(requestError.response?.data?.error?.message || requestError.message);
+      throw requestError;
     } finally {
       setSaving(false);
     }
   };
 
-  const advance = () => {
-    const nextPhaseNumber = Math.min(8, plan.currentPhase + 1);
-    const nextPlan = {
-      ...plan,
-      currentPhase: nextPhaseNumber,
-      phases: plan.phases.map((phase) =>
-        phase.phaseNumber === plan.currentPhase
-          ? { ...phase, status: 'complete' }
-          : phase.phaseNumber === nextPhaseNumber
-            ? { ...phase, status: 'current' }
-            : phase
-      ),
-    };
-    setPlan(nextPlan);
-    save(nextPlan, nextPhaseNumber === 8 ? 'Final phase activated' : 'Phase advanced');
+  const openPlanDialog = () => setPlanDialog(blankPlan());
+  const openPhase = (phase) => setPhaseDialog({
+    ...blankPhase(0),
+    ...phase,
+    objectives: (phase?.objectives || []).join('\n'),
+    learningObjectives: (phase?.learningObjectives || []).join('\n'),
+    milestones: (phase?.milestones || []).join('\n'),
+    completionCriteria: (phase?.completionCriteria || []).join('\n'),
+    tasks: (phase?.tasks || []).map((task) => ({ ...task })),
+  });
+
+  const addPhase = async () => {
+    if (!plan) return;
+    const phase = blankPhase(plan.phases?.length || 0);
+    setPhaseDialog({ ...phase, objectives: '', learningObjectives: '', milestones: '', completionCriteria: '' });
   };
 
-  if (loading) return <LoadingState label='Loading development plan…' skeletonRows={5} />;
-  if (error && !plan) return <ErrorState message={error} />;
+  const savePhase = async () => {
+    if (!phaseDialog || !plan) return;
+    const toLines = (value) => String(value || '').split('\n').map((line) => line.trim()).filter(Boolean);
+    const savedPhase = {
+      ...phaseDialog,
+      objectives: toLines(phaseDialog.objectives),
+      learningObjectives: toLines(phaseDialog.learningObjectives),
+      milestones: toLines(phaseDialog.milestones),
+      completionCriteria: toLines(phaseDialog.completionCriteria),
+    };
+    const exists = plan.phases?.some((phase) => phase._id === savedPhase._id);
+    const phases = exists
+      ? plan.phases.map((phase) => phase._id === savedPhase._id ? savedPhase : phase)
+      : [...(plan.phases || []), savedPhase];
+    await persistPlan({ ...plan, phases }, 'Phase saved');
+    setPhaseDialog(null);
+  };
 
-  const currentNotes = plan.phases.find((phase) => phase.phaseNumber === plan.currentPhase)?.notes || '';
+  const reorderPhase = async (index, delta) => {
+    const nextIndex = index + delta;
+    if (!plan || nextIndex < 0 || nextIndex >= plan.phases.length) return;
+    const phases = [...plan.phases];
+    [phases[index], phases[nextIndex]] = [phases[nextIndex], phases[index]];
+    await persistPlan({ ...plan, phases }, 'Phase order updated');
+  };
+
+  const completePhase = async (phase) => {
+    const index = plan.phases.findIndex((item) => item._id === phase._id);
+    const phases = plan.phases.map((item, itemIndex) =>
+      item._id === phase._id
+        ? { ...item, status: 'complete', completedAt: new Date().toISOString() }
+        : itemIndex === index + 1 && item.status !== 'complete'
+          ? { ...item, status: 'current' }
+          : item
+    );
+    await persistPlan({ ...plan, phases, status: index === plan.phases.length - 1 ? 'completed' : plan.status }, 'Phase completed');
+  };
+
+  const archivePlan = async () => {
+    if (!plan?._id) return;
+    await planApi.archiveDevelopmentPlan(plan._id);
+    setPlans((current) => current.map((item) => item._id === plan._id ? { ...item, status: 'archived', active: false } : item));
+    setToast('Development plan archived');
+  };
+
+  if (loading) return <LoadingState label='Loading development plans…' skeletonRows={5} />;
+
   return (
     <Box>
       <RefreshStatus refreshing={saving} />
-      <PageHeader eyebrow='Process development' title='Development Plan' description='Turn preparation, execution, review, and risk evidence into a deliberate progression toward independent trading.' />
+      <PageHeader
+        eyebrow='Process development'
+        title='Development Plan'
+        description='Maintain multiple development plans and review flexible progress roadmaps.'
+        actions={<Button variant='contained' startIcon={<AddIcon />} onClick={openPlanDialog}>New plan</Button>}
+      />
       {error && <ErrorState compact message={error} sx={{ mb: 3 }} />}
       {toast && <Typography role='status' color='success.main' sx={{ mb: 2 }}>{toast}</Typography>}
 
-      <Grid container spacing={2} sx={{ mb: 4 }}>
-        <Grid item xs={6} md={3}><MetricCard label='Current phase' value={`${currentPhase.number} / 8`} /></Grid>
-        <Grid item xs={6} md={3}><MetricCard label='Completed phases' value={plan.phases.filter((phase) => phase.status === 'complete').length} /></Grid>
-        <Grid item xs={12} md={6}><Panel sx={{ height: '100%' }}><Typography variant='caption' color='text.secondary'>Advancement principle</Typography><Typography variant='body2' sx={{ mt: 1 }}>Advance when the evidence meets the gate—not simply when enough time has passed.</Typography></Panel></Grid>
-      </Grid>
-
-      <Panel sx={{ mb: 4 }}>
-        <SectionHeader
-          eyebrow={`Phase ${currentPhase.number}`}
-          title={currentPhase.title}
-          description={currentPhase.objective}
-          actions={plan.currentPhase < 8 ? <Button variant='contained' startIcon={<CheckIcon />} onClick={advance} disabled={saving}>Complete and advance</Button> : null}
-        />
-        <Typography variant='subtitle2' sx={{ mt: 3, mb: 1 }}>Exit gate</Typography>
-        <Typography variant='body2' color='text.secondary'>{currentPhase.gate}</Typography>
-        <TextField fullWidth multiline minRows={4} label='Progress notes and evidence' value={currentNotes} onChange={(event) => updatePhase(plan.currentPhase, { notes: event.target.value })} sx={{ mt: 3 }} />
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}><Button variant='outlined' onClick={() => save()} disabled={saving}>Save notes</Button></Box>
-      </Panel>
-
-      <SectionHeader title='Eight-phase roadmap' description='Select a phase to review its objective, assignments, and advancement gate.' />
-      <Grid container spacing={2}>
-        {PHASES.map((phase) => {
-          const saved = plan.phases.find((item) => item.phaseNumber === phase.number);
-          const status = saved?.status || 'locked';
-          const selected = plan.currentPhase === phase.number;
-          return (
-            <Grid item xs={12} md={6} key={phase.number}>
-              <Panel component='article' interactive={selected} aria-current={selected ? 'step' : undefined} sx={{ height: '100%', borderColor: selected ? 'primary.main' : undefined }}>
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                  {status === 'complete' ? <CheckIcon color='success' /> : status === 'locked' ? <LockIcon color='disabled' /> : <PlayArrowIcon color='primary' />}
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}><Typography variant='h6'>Phase {phase.number}: {phase.title}</Typography><StatusBadge label={status === 'complete' ? 'Complete' : status === 'current' ? 'Current' : 'Locked'} tone={status === 'complete' ? 'positive' : status === 'current' ? 'warning' : 'neutral'} /></Box>
-                    <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>{phase.objective}</Typography>
-                    <Typography variant='subtitle2' sx={{ mt: 2, mb: 0.5 }}>Assignments</Typography>
-                    {phase.assignments.map((assignment) => <Typography key={assignment} variant='body2' color='text.secondary'>• {assignment}</Typography>)}
+      {plans.length === 0 ? (
+        <EmptyState title='No development plans' description='Create a plan for a specific area of trading development.' action={<Button variant='contained' onClick={openPlanDialog}>Create plan</Button>} />
+      ) : (
+        <>
+          <Grid container spacing={2} sx={{ mb: 3 }}>
+            {plans.map((item) => (
+              <Grid item xs={12} sm={6} md={4} key={item._id}>
+                <Panel
+                  interactive
+                  onClick={() => setSelectedId(item._id)}
+                  sx={{ cursor: 'pointer', borderColor: item._id === plan?._id ? 'primary.main' : undefined }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                    <Typography variant='h6'>{item.name}</Typography>
+                    <StatusBadge label={item.status} tone={item.status === 'completed' ? 'positive' : item.status === 'archived' ? 'neutral' : 'warning'} />
                   </Box>
-                </Box>
+                  <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>{item.description || 'No description'}</Typography>
+                  <Typography variant='caption' color='text.secondary'>{item.phases?.length || 0} phases</Typography>
+                </Panel>
+              </Grid>
+            ))}
+          </Grid>
+
+          {plan && (
+            <>
+              <Panel sx={{ mb: 3 }}>
+                <SectionHeader
+                  title={plan.name}
+                  description={plan.description}
+                  actions={
+                    <Button color='inherit' startIcon={<ArchiveIcon />} onClick={archivePlan} disabled={saving || plan.status === 'archived'}>
+                      Archive
+                    </Button>
+                  }
+                />
+                <Grid container spacing={2} sx={{ mt: 1 }}>
+                  <Grid item xs={6} md={3}><MetricCard label='Current phases' value={(plan.phases || []).filter((phase) => phase.status === 'current').length} /></Grid>
+                  <Grid item xs={6} md={3}><MetricCard label='Completed' value={(plan.phases || []).filter((phase) => phase.status === 'complete').length} /></Grid>
+                  <Grid item xs={12} md={6}><Button onClick={addPhase} startIcon={<AddIcon />}>Add phase</Button></Grid>
+                </Grid>
               </Panel>
-            </Grid>
-          );
-        })}
-      </Grid>
+
+              <Grid container spacing={2}>
+                {(plan.phases || []).slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map((phase, index) => (
+                  <Grid item xs={12} md={6} key={phase._id || `${phase.title}-${index}`}>
+                    <Panel interactive onClick={() => openPhase(phase)} sx={{ height: '100%' }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                        <Typography variant='h6'>{phase.title}</Typography>
+                        <StatusBadge label={phase.status} tone={phase.status === 'complete' ? 'positive' : phase.status === 'current' ? 'warning' : 'neutral'} />
+                      </Box>
+                      <Typography variant='body2' color='text.secondary' sx={{ mt: 1 }}>{phase.description || 'No description'}</Typography>
+                      {phase.targetDate && <Typography variant='caption' color='text.secondary'>Target: {new Date(phase.targetDate).toLocaleDateString()}</Typography>}
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
+                        <Box>
+                          <IconButton aria-label='Move phase up' disabled={index === 0 || saving} onClick={(event) => { event.stopPropagation(); reorderPhase(index, -1); }}><ArrowUpIcon /></IconButton>
+                          <IconButton aria-label='Move phase down' disabled={index === plan.phases.length - 1 || saving} onClick={(event) => { event.stopPropagation(); reorderPhase(index, 1); }}><ArrowDownIcon /></IconButton>
+                        </Box>
+                        {phase.status === 'current' && (
+                          <Button size='small' startIcon={<CheckIcon />} onClick={(event) => { event.stopPropagation(); completePhase(phase); }} disabled={saving}>Complete</Button>
+                        )}
+                      </Box>
+                    </Panel>
+                  </Grid>
+                ))}
+              </Grid>
+            </>
+          )}
+        </>
+      )}
+
+      <Dialog open={Boolean(planDialog)} onClose={() => setPlanDialog(null)} fullWidth maxWidth='sm'>
+        <DialogTitle>New development plan</DialogTitle>
+        <DialogContent sx={{ pt: '12px !important' }}>
+          <TextField fullWidth label='Plan name' value={planDialog?.name || ''} onChange={(event) => setPlanDialog({ ...planDialog, name: event.target.value })} sx={{ mb: 2 }} />
+          <TextField fullWidth multiline minRows={3} label='Description' value={planDialog?.description || ''} onChange={(event) => setPlanDialog({ ...planDialog, description: event.target.value })} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPlanDialog(null)}>Cancel</Button>
+          <Button variant='contained' disabled={!planDialog?.name?.trim() || saving} onClick={async () => {
+            await persistPlan(planDialog);
+            setPlanDialog(null);
+          }}>Create</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={Boolean(phaseDialog)} onClose={() => setPhaseDialog(null)} fullWidth maxWidth='sm'>
+        <DialogTitle>{phaseDialog?._id ? 'Review phase' : 'Add phase'}</DialogTitle>
+        <DialogContent sx={{ pt: '12px !important', display: 'grid', gap: 2 }}>
+          <TextField label='Phase title' value={phaseDialog?.title || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, title: event.target.value })} />
+          <TextField multiline minRows={2} label='Description' value={phaseDialog?.description || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, description: event.target.value })} />
+          <TextField select label='Status' value={phaseDialog?.status || 'upcoming'} onChange={(event) => setPhaseDialog({ ...phaseDialog, status: event.target.value })}>
+            {['upcoming', 'current', 'complete', 'archived'].map((status) => <MenuItem key={status} value={status}>{status}</MenuItem>)}
+          </TextField>
+          <TextField multiline minRows={3} label='Objectives (one per line)' value={phaseDialog?.objectives || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, objectives: event.target.value })} />
+          <TextField multiline minRows={3} label='Learning objectives (one per line)' value={phaseDialog?.learningObjectives || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, learningObjectives: event.target.value })} />
+          <TextField multiline minRows={3} label='Milestones (one per line)' value={phaseDialog?.milestones || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, milestones: event.target.value })} />
+          <TextField multiline minRows={3} label='Completion criteria (one per line)' value={phaseDialog?.completionCriteria || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, completionCriteria: event.target.value })} />
+          <TextField type='date' label='Start date' InputLabelProps={{ shrink: true }} value={phaseDialog?.startDate ? String(phaseDialog.startDate).slice(0, 10) : ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, startDate: event.target.value || null })} />
+          <TextField type='date' label='Target date' InputLabelProps={{ shrink: true }} value={phaseDialog?.targetDate ? String(phaseDialog.targetDate).slice(0, 10) : ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, targetDate: event.target.value || null })} />
+          <TextField multiline minRows={3} label='Notes' value={phaseDialog?.notes || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, notes: event.target.value })} />
+          <TextField multiline minRows={3} label='Lessons learned' value={phaseDialog?.lessonsLearned || ''} onChange={(event) => setPhaseDialog({ ...phaseDialog, lessonsLearned: event.target.value })} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPhaseDialog(null)}>Cancel</Button>
+          <Button variant='contained' disabled={!phaseDialog?.title?.trim() || saving} onClick={savePhase}>Save phase</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
