@@ -33,6 +33,8 @@ export const routes = Object.freeze({
 });
 
 export const tradePath = (id) => `${routes.trades}/${encodeURIComponent(id)}`;
+export const journalEntryPath = (id) =>
+  `${routes.journal}?focus=${encodeURIComponent(id)}`;
 
 export function knowledgePath(params) {
   return `${routes.knowledge}?${new URLSearchParams(params)}`;

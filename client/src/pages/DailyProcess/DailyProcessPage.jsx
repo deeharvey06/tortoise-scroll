@@ -22,6 +22,7 @@ import { ErrorState, LoadingState, MetricCard, Panel, SectionHeader } from '@/co
 import * as dailyProcessApi from '@/services/dailyProcessService';
 import * as riskApi from '@/services/riskService';
 import { useFilterStore } from '@/store/useFilterStore';
+import { journalEntryPath } from '@/config/routes';
 
 const emptyRecord = (date) => ({
   date,
@@ -170,7 +171,7 @@ export default function DailyProcessPage() {
               color='inherit'
               size='small'
               endIcon={<OpenInNewIcon />}
-              href={`/journal?focus=${record.journalEntryId}`}
+              href={journalEntryPath(record.journalEntryId)}
             >
               Open in The Scroll
             </Button>

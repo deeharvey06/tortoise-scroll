@@ -534,6 +534,14 @@ export default function TradesPage() {
             }}
           >
             <Button
+              component={RouterLink}
+              to={routes.import}
+              variant='outlined'
+              size='small'
+            >
+              Import
+            </Button>
+            <Button
               variant='outlined'
               size='small'
               startIcon={<DownloadIcon />}
@@ -872,7 +880,8 @@ export default function TradesPage() {
                               className='mono-data'
                             >
                               <SensitiveValue component='span'>
-                                {t.exitPrice !== null && t.exitPrice !== undefined
+                                {t.exitPrice !== null &&
+                                t.exitPrice !== undefined
                                   ? t.exitPrice.toFixed(2)
                                   : '—'}
                               </SensitiveValue>

@@ -2,6 +2,8 @@ import useInitialLoading from '@/hooks/useInitialLoading';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
+import { routes } from '@/config/routes';
 import AddIcon from '@mui/icons-material/AddOutlined';
 import ArchiveIcon from '@mui/icons-material/ArchiveOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
@@ -970,15 +972,22 @@ export default function AccountsPage() {
       title='Accounts & Instruments'
       description='Manage trading accounts and the contract specifications used by imports, reconstruction, P&L, risk, Replay, and Backtesting.'
       actions={
-        <Button
-          startIcon={<AddIcon />}
-          variant='contained'
-          onClick={() =>
-            tab === 0 ? setAccountDialog({}) : setSpecDialog({})
-          }
-        >
-          {tab === 0 ? 'Add account' : 'Add custom spec'}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          {tab === 0 && (
+            <Button component={RouterLink} to={routes.import} variant='outlined'>
+              Import trades
+            </Button>
+          )}
+          <Button
+            startIcon={<AddIcon />}
+            variant='contained'
+            onClick={() =>
+              tab === 0 ? setAccountDialog({}) : setSpecDialog({})
+            }
+          >
+            {tab === 0 ? 'Add account' : 'Add custom spec'}
+          </Button>
+        </Box>
       }
     />
   );

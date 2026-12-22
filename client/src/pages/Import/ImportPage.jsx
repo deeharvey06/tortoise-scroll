@@ -22,6 +22,7 @@ import * as tradeApi from '@/services/tradeService';
 import PageHeader from '@/components/PageHeader';
 import { Panel, SectionHeader, StatusBadge } from '@/components/ui';
 import ImportHistory from '@/pages/Import/ImportHistory';
+import { routes } from '@/config/routes';
 
 const TARGET_FIELDS = [
   { key: 'symbol', label: 'Symbol', required: true },
@@ -190,6 +191,16 @@ export default function ImportPage() {
         eyebrow='System'
         title='Import trades'
         description='Bring broker CSV exports into your permanent trading record through a controlled, reviewable workflow.'
+        actions={
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <Button href={routes.accounts} variant='outlined' size='small'>
+              Accounts
+            </Button>
+            <Button href={routes.trades} variant='outlined' size='small'>
+              Trades
+            </Button>
+          </Box>
+        }
       />
 
       <Box
