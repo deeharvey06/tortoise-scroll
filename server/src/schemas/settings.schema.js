@@ -50,6 +50,7 @@ export const appSettingsSchema = z.object({
 export const importPreviewSchema = z.object({
   broker: z.string().min(1, 'Broker is required'),
   sourceTimezone: z.string().min(1).optional(),
+  accountId: z.string().optional(),
 });
 
 /**

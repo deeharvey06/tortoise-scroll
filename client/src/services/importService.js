@@ -5,13 +5,14 @@ export async function fetchAdapters() {
   return data;
 }
 
-export async function previewCsv(file, broker, sourceTimezone) {
+export async function previewCsv(file, broker, sourceTimezone, accountId) {
   const form = new FormData();
 
   form.append('file', file);
   form.append('broker', broker);
 
   if (sourceTimezone) form.append('sourceTimezone', sourceTimezone);
+  if (accountId) form.append('accountId', accountId);
 
   const { data } = await api.post('/import/preview', form, {
     headers: { 'Content-Type': 'multipart/form-data' },

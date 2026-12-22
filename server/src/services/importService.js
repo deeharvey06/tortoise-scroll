@@ -39,7 +39,7 @@ export function parseCsvBuffer(buffer) {
 export async function previewImport(
   buffer,
   brokerKey,
-  { sourceTimezone = 'UTC' } = {}
+  { sourceTimezone = 'UTC', accountId = null, userId = null } = {}
 ) {
   const adapter = getAdapter(brokerKey);
   if (adapter.mode === 'execution' && brokerKey === 'thinkorswim') {
@@ -47,6 +47,19 @@ export async function previewImport(
       broker: brokerKey,
       sourceTimeZone: sourceTimezone,
     });
+    let duplicates = 0;
+    if (accountId && userId && parsed.normalized.length) {
+      const executionKeys = parsed.normalized.map((execution) => execution.executionKey);
+      const existing = await BrokerExecution.find({
+        userId,
+        accountId,
+        broker: brokerKey,
+        executionKey: { $in: executionKeys },
+      })
+        .select('executionKey')
+        .lean();
+      duplicates = existing.length;
+    }
     return {
       mode: 'execution',
       headers: parsed.headers,
@@ -57,6 +70,7 @@ export async function previewImport(
         executionsDetected: parsed.normalized.length,
         rejectedRows: parsed.errors.length,
         warnings: parsed.warnings.length,
+        duplicates,
       },
       validationErrors: parsed.errors.slice(0, 25),
       validationWarnings: parsed.warnings.slice(0, 25),

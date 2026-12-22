@@ -52,7 +52,7 @@ export default function ImportPage() {
   const [error, setError] = useState(null);
 
   const [adapters, setAdapters] = useState([]);
-  const [broker, setBroker] = useState('generic');
+  const [broker, setBroker] = useState('');
   const [sourceTimezone, setSourceTimezone] = useState(
     () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   );
@@ -124,7 +124,12 @@ export default function ImportPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await importApi.previewCsv(file, broker, sourceTimezone);
+      const data = await importApi.previewCsv(
+        file,
+        broker,
+        sourceTimezone,
+        accountId
+      );
       setHeaders(data.headers);
       setPreviewRows(data.previewRows);
       setTotalRows(data.totalRows);
@@ -139,7 +144,7 @@ export default function ImportPage() {
     } finally {
       setLoading(false);
     }
-  }, [file, broker, sourceTimezone]);
+  }, [file, broker, sourceTimezone, accountId]);
 
   const missingRequired =
     importMode === 'execution'
@@ -269,6 +274,23 @@ export default function ImportPage() {
             />
           )}
 
+          <TextField
+            select
+            label='Import into account'
+            value={accountId}
+            onChange={(e) => setAccountId(e.target.value)}
+            fullWidth
+            required
+            size='small'
+            sx={{ mb: 3, maxWidth: 320 }}
+          >
+            {accounts.map((a) => (
+              <MenuItem key={a._id} value={a._id}>
+                {a.name}
+              </MenuItem>
+            ))}
+          </TextField>
+
           <Box
             onDragOver={(e) => {
               e.preventDefault();
@@ -311,7 +333,7 @@ export default function ImportPage() {
             <Button
               variant='contained'
               onClick={runPreview}
-              disabled={!file || loading}
+              disabled={!broker || !file || !accountId || loading}
             >
               {loading ? <CircularProgress size={18} /> : 'Preview'}
             </Button>
@@ -340,6 +362,7 @@ export default function ImportPage() {
                 {totalRows} broker rows detected ·{' '}
                 {executionSummary?.executionsDetected ?? 0} valid executions ·{' '}
                 {executionSummary?.rejectedRows ?? 0} rejected rows ·{' '}
+                {executionSummary?.duplicates ?? 0} duplicate executions ·{' '}
                 {executionSummary?.warnings ?? 0} warnings.
               </Typography>
               {validationWarnings.length > 0 && (
