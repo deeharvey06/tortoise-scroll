@@ -14,12 +14,17 @@ import { showsWorkspaceFilters } from '@/layout/navigation';
 import CurrentUserMenu from '@/components/auth/CurrentUserMenu';
 import GlobalSearch from '@/components/GlobalSearch';
 import PrivacyModeToggle from '@/components/PrivacyModeToggle';
+import { useTranslation } from 'react-i18next';
+
+const titleKeys = { Dashboard: 'pages.dashboard', 'Accounts & Instruments': 'pages.accounts', Calendar: 'pages.calendar', 'The Scroll': 'pages.journal', Methodology: 'pages.methodology', 'Development Plan': 'pages.developmentPlan', 'Daily Process': 'pages.dailyProcess', Strategies: 'pages.strategies', Playbooks: 'pages.playbooks', Reports: 'pages.reports', Analytics: 'pages.analytics', Replay: 'pages.replay', Backtesting: 'pages.backtesting', 'Setup Lab': 'pages.setupLab', 'Evaluation Readiness': 'pages.evaluationReadiness', Risk: 'pages.risk', 'Tortoise AI': 'pages.aiPartner', Import: 'pages.import', Settings: 'pages.settings', 'Account & Security': 'pages.security', Administration: 'pages.administration', 'Trade Detail': 'pages.tradeDetail', Trades: 'pages.trades' };
 
 export default function Topbar({ mobile = false, onOpenNavigation }) {
   const { status, label: statusLabel } = useApiHealth();
   const user = useAuthStore((state) => state.user);
   const { pathname } = useLocation();
   const showWorkspaceFilters = showsWorkspaceFilters(pathname);
+  const { t } = useTranslation();
+  const routeTitle = getRouteTitle(pathname);
 
   return (
     <Box
@@ -73,7 +78,7 @@ export default function Topbar({ mobile = false, onOpenNavigation }) {
                 textOverflow: 'ellipsis',
               }}
             >
-              {getRouteTitle(pathname)}
+              {t(titleKeys[routeTitle] || routeTitle, { defaultValue: routeTitle })}
             </Typography>
           </Box>
         </Box>
