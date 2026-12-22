@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 
 const pageKeys = {
-  Dashboard: 'pages.dashboard', 'Accounts & Instruments': 'pages.accounts', Calendar: 'pages.calendar', 'The Scroll': 'pages.journal', Methodology: 'pages.methodology', 'Development Plan': 'pages.developmentPlan', 'Daily Process': 'pages.dailyProcess', Strategies: 'pages.strategies', Playbooks: 'pages.playbooks', Reports: 'pages.reports', Analytics: 'pages.analytics', Replay: 'pages.replay', Backtesting: 'pages.backtesting', 'Setup Lab': 'pages.setupLab', 'Evaluation Readiness': 'pages.evaluationReadiness', Risk: 'pages.risk', 'Tortoise AI': 'pages.aiPartner', Import: 'pages.import', Settings: 'pages.settings', 'Account & Security': 'pages.security', Administration: 'pages.administration', 'Trade Detail': 'pages.tradeDetail', Trades: 'pages.trades',
+  Dashboard: 'pages.dashboard', 'Accounts & Instruments': 'pages.accounts', Calendar: 'pages.calendar', 'The Scroll': 'pages.journal', 'Development Plan': 'pages.developmentPlan', 'Daily Process': 'pages.dailyProcess', Strategies: 'pages.strategies', Playbooks: 'pages.playbooks', Reports: 'pages.reports', Analytics: 'pages.analytics', Replay: 'pages.replay', Backtesting: 'pages.backtesting', 'Setup Lab': 'pages.setupLab', 'Evaluation Readiness': 'pages.evaluationReadiness', Risk: 'pages.risk', 'Tortoise AI': 'pages.aiPartner', Import: 'pages.import', Settings: 'pages.settings', 'Account & Security': 'pages.security', Administration: 'pages.administration', 'Trade Detail': 'pages.tradeDetail', Trades: 'pages.trades',
 };
 
 export default function PageHeader({ title, description, actions, eyebrow }) {

@@ -39,12 +39,6 @@ export const NAVIGATION_GROUPS = [
   {
     label: 'Edge',
     items: [
-      {
-        to: routes.knowledge,
-        label: 'Methodology',
-        icon: JournalIcon,
-        roles: ['ROOT'],
-      },
       { to: routes.developmentPlan, label: 'Development Plan', icon: DevelopmentIcon },
       { to: routes.strategies, label: 'Strategies', icon: StrategyIcon },
       { to: routes.playbooks, label: 'Playbooks', icon: PlaybookIcon },
@@ -106,7 +100,7 @@ export const ROUTE_TITLES = {
   [routes.accounts]: 'Accounts & Instruments',
   [routes.calendar]: 'Calendar',
   [routes.journal]: 'The Scroll',
-  [routes.knowledge]: 'Methodology',
+  [routes.knowledge]: 'Knowledge',
   [routes.developmentPlan]: 'Development Plan',
   [routes.dailyProcess]: 'Daily Process',
   [routes.strategies]: 'Strategies',

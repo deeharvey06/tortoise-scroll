@@ -24,7 +24,6 @@ describe('application navigation', () => {
       '/calendar',
       '/journal',
       '/daily-process',
-      '/knowledge',
       '/development-plan',
       '/strategies',
       '/playbooks',
@@ -43,11 +42,10 @@ describe('application navigation', () => {
     ]);
   });
 
-  it('restricts Methodology navigation to ROOT', () => {
-    const item = NAVIGATION_GROUPS.flatMap((group) => group.items).find(
-      (item) => item.to === '/knowledge'
-    );
-    expect(item.roles).toEqual(['ROOT']);
+  it('does not expose a standalone Methodology destination', () => {
+    const items = NAVIGATION_GROUPS.flatMap((group) => group.items);
+    expect(items.some((item) => item.label === 'Methodology')).toBe(false);
+    expect(items.some((item) => item.to === '/knowledge')).toBe(false);
   });
 
   it('restricts unfinished development tools to ROOT', () => {

@@ -80,7 +80,7 @@ export function KnowledgePicker({
             helperText={
               items.length
                 ? 'Only reviewed, approved knowledge can be selected.'
-                : 'Approve source-backed knowledge in Methodology to populate this catalog.'
+                : 'Approve source-backed knowledge in Knowledge to populate this catalog.'
             }
           />
         )}
@@ -123,7 +123,7 @@ export function KnowledgeCards({ items = [] }) {
           {item.probability && (
             <Alert severity='info' sx={{ mt: 2 }}>
               <strong>
-                Methodology probability — contextual, not a prediction
+                Knowledge probability — contextual, not a prediction
               </strong>
               {Object.entries(item.probability)
                 .filter(([, v]) => v !== null && v !== '')

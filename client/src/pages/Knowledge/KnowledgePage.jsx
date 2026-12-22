@@ -280,8 +280,8 @@ export default function KnowledgePage() {
   return (
     <Box>
       <PageHeader
-        title='Methodology'
-        description='Private source-backed knowledge, reviewed by you. Personal performance remains separate.'
+        title='Knowledge'
+        description='Source-backed knowledge and trade methodology review. Personal performance remains separate.'
       />
       {error && (
         <Alert severity='error' sx={{ mb: 2 }}>
