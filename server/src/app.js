@@ -18,6 +18,7 @@ import reportsRoutes from './routes/reportsRoutes.js';
 import strategyRoutes from './routes/strategyRoutes.js';
 import playbookRoutes from './routes/playbookRoutes.js';
 import riskRoutes from './routes/riskRoutes.js';
+import evaluationReadinessRoutes from './routes/evaluationReadinessRoutes.js';
 import replayRoutes from './routes/replayRoutes.js';
 import { createReplayRunRouter } from './routes/replayRunRoutes.js';
 import backtestRoutes from './routes/backtestRoutes.js';
@@ -33,6 +34,8 @@ import accountSecurityRoutes from './routes/accountSecurityRoutes.js';
 import brokerConnectionRoutes from './routes/brokerConnectionRoutes.js';
 import instrumentSpecificationRoutes from './routes/instrumentSpecificationRoutes.js';
 import knowledgeRoutes from './routes/knowledgeRoutes.js';
+import developmentPlanRoutes from './routes/developmentPlanRoutes.js';
+import dailyProcessRoutes from './routes/dailyProcessRoutes.js';
 
 import { registerBrokerProvider } from './services/brokers/providerRegistry.js';
 import { thinkorswimProvider } from './services/brokers/thinkorswimProvider.js';
@@ -293,6 +296,7 @@ export function createApp(options = {}) {
   app.use('/api/strategies', requireAuth, strategyRoutes);
   app.use('/api/playbooks', requireAuth, playbookRoutes);
   app.use('/api/risk', requireAuth, riskRoutes);
+  app.use('/api/evaluation-readiness', requireAuth, evaluationReadinessRoutes);
   app.use('/api/replay', requireAuth, replayRoutes);
   app.use(
     '/api/replay',
@@ -311,6 +315,8 @@ export function createApp(options = {}) {
   app.use('/api/agents', requireAuth, agentsRoutes);
   app.use('/api/backup', requireAuth, backupRoutes);
   app.use('/api/settings', requireAuth, appSettingsRoutes);
+  app.use('/api/development-plan', requireAuth, developmentPlanRoutes);
+  app.use('/api/daily-process', requireAuth, dailyProcessRoutes);
   app.use('/api/jobs', requireAuth, jobsRoutes);
   app.use('/api/admin', requireAuth, adminRoutes);
   app.use('/api/account-security', requireAuth, accountSecurityRoutes);

@@ -19,6 +19,9 @@ const appSettingsSchema = new Schema(
     },
     workspace: { type: Schema.Types.Mixed, default: undefined },
     timezone: { type: String, default: 'UTC' },
+    language: { type: String, default: 'en-US' },
+    locale: { type: String, default: 'en-US' },
+    timeFormat: { type: String, enum: ['12h', '24h'], default: '12h' },
     currency: { type: String, default: 'USD' },
     defaultAccountId: {
       type: Schema.Types.ObjectId,

@@ -9,7 +9,25 @@ import { z } from 'zod';
  * Fields are optional since users may update only some settings
  */
 export const appSettingsSchema = z.object({
-  timezone: z.string().min(1, 'Timezone is required').optional(),
+  timezone: z
+    .string()
+    .min(1, 'Timezone is required')
+    .refine((timezone) => {
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: timezone }).format();
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Timezone must be a valid IANA time zone')
+    .optional(),
+  language: z
+    .enum(['en-US', 'es-ES', 'es-419', 'fr-FR', 'de-DE', 'pt-BR'])
+    .optional(),
+  locale: z
+    .enum(['en-US', 'es-ES', 'es-419', 'fr-FR', 'de-DE', 'pt-BR'])
+    .optional(),
+  timeFormat: z.enum(['12h', '24h']).optional(),
   currency: z.string().min(1, 'Currency is required').optional(),
   defaultAccountId: z.string().optional().nullable(),
   defaultRiskAmount: z
@@ -40,6 +58,7 @@ export const appSettingsSchema = z.object({
 export const importPreviewSchema = z.object({
   broker: z.string().min(1, 'Broker is required'),
   sourceTimezone: z.string().min(1).optional(),
+  accountId: z.string().optional(),
 });
 
 /**

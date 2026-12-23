@@ -48,7 +48,9 @@ export default function ProfitLossValue({
       sx={{ color: tone, fontWeight: 600, ...sx }}
       {...props}
     >
-      {privacyMode ? '••••••' : `${prefix || ''}${formatValue(value, currency, precision, showSign)}${suffix || ''}`}
+      {privacyMode
+        ? '••••••'
+        : `${prefix || ''}${formatValue(value, currency, precision, showSign)}${suffix || ''}`}
     </Box>
   );
 }

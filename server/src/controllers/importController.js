@@ -19,8 +19,19 @@ export async function postPreview(req, res) {
   }
   // Validate request body
   const validated = importPreviewSchema.parse(req.body);
+  if (
+    validated.accountId &&
+    !(await Account.exists(
+      ownedFilter(req, { _id: validated.accountId, isActive: true })
+    ))
+  ) {
+    res.status(404);
+    throw new Error('Active account not found');
+  }
   const preview = await previewImport(req.file.buffer, validated.broker, {
     sourceTimezone: validated.sourceTimezone || 'UTC',
+    accountId: validated.accountId,
+    userId: req.user.id,
   });
   res.json(preview);
 }

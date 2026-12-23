@@ -12,6 +12,8 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import * as riskApi from '@/services/riskService';
 import { useFilterStore } from '@/store/useFilterStore';
+import { Link as RouterLink } from 'react-router-dom';
+import { routes } from '@/config/routes';
 import KpiCard from '@/components/KpiCard';
 import PageHeader from '@/components/PageHeader';
 import {
@@ -148,16 +150,34 @@ function RiskDashboard({ accountId }) {
           : 'Showing global limits and exposure across all accounts. Select an account for account-specific controls.'
       }
       actions={
-        dashboard ? (
-          <StatusBadge
-            label={
-              dashboard.warnings?.length
-                ? `${dashboard.warnings.length} attention item${dashboard.warnings.length === 1 ? '' : 's'}`
-                : 'Within configured limits'
-            }
-            tone={dashboard.warnings?.length ? 'warning' : 'positive'}
-          />
-        ) : undefined
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <Button
+            component={RouterLink}
+            to={routes.dailyProcess}
+            variant='outlined'
+            size='small'
+          >
+            Daily process
+          </Button>
+          {dashboard ? (
+            <StatusBadge
+              label={
+                dashboard.warnings?.length
+                  ? `${dashboard.warnings.length} attention item${dashboard.warnings.length === 1 ? '' : 's'}`
+                  : 'Within configured limits'
+              }
+              tone={dashboard.warnings?.length ? 'warning' : 'positive'}
+            />
+          ) : undefined}
+        </Box>
       }
     />
   );
@@ -188,7 +208,6 @@ function RiskDashboard({ accountId }) {
     dailyLimit == null
       ? null
       : Math.max(0, Math.abs(dailyLimit) - dailyLossUsed);
-  const hasWarnings = dashboard?.warnings?.length > 0;
   const visibleWarnings = (dashboard?.warnings ?? []).filter(
     (warning) => !dismissedWarnings.has(warning)
   );

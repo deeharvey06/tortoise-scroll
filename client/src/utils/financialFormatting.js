@@ -1,9 +1,8 @@
+import { formatCurrency, formatNumber } from '@/i18n/formatters';
+
 export function fmtMoney(value) {
   if (value === null || value === undefined) return null;
-
-  const sign = value < 0 ? '−' : '';
-
-  return `${sign}$${Math.abs(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatCurrency(value, 'USD').replace('-', '−');
 }
 
 export function fmtDuration(seconds) {
@@ -27,5 +26,7 @@ export function fmtAxisMoney(value) {
       : absolute >= 1000
         ? `${(absolute / 1000).toFixed(1)}k`
         : absolute.toFixed(0);
-  return `${number < 0 ? '−' : ''}$${compact}`;
+  const numeric = Number(compact.replace(/[km]$/, ''));
+  const suffix = compact.endsWith('m') ? 'm' : compact.endsWith('k') ? 'k' : '';
+  return `${number < 0 ? '−' : ''}$${formatNumber(numeric, { maximumFractionDigits: 1 })}${suffix}`;
 }

@@ -54,6 +54,10 @@ describe('ImportPage execution workflow', () => {
     const input = container.querySelector('input[type="file"]');
     const file = new File(['Trade History'], 'tos.csv', { type: 'text/csv' });
     fireEvent.change(input, { target: { files: [file] } });
+    fireEvent.mouseDown(
+      screen.getByRole('combobox', { name: /Import into account/ })
+    );
+    fireEvent.click(await screen.findByRole('option', { name: 'Main' }));
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
 
     expect(await screen.findByText('Execution format detected')).toBeVisible();
@@ -106,13 +110,13 @@ describe('ImportPage execution workflow', () => {
     fireEvent.change(input, {
       target: { files: [new File(['x'], 'tos.csv', { type: 'text/csv' })] },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
-    await screen.findByText('Execution format detected');
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.mouseDown(
       screen.getByRole('combobox', { name: /Import into account/ })
     );
     fireEvent.click(await screen.findByRole('option', { name: 'Main' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    await screen.findByText('Execution format detected');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(screen.getByRole('button', { name: /^Import 3 rows$/ }));
 
     expect(await screen.findByText('3 executions detected')).toBeVisible();

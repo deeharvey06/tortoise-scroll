@@ -16,6 +16,10 @@ import ImportIcon from '@mui/icons-material/UploadFileOutlined';
 import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import SecurityIcon from '@mui/icons-material/ShieldOutlined';
 import AccountsIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
+import DevelopmentIcon from '@mui/icons-material/TimelineOutlined';
+import DailyProcessIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import SetupLabIcon from '@mui/icons-material/ScienceOutlined';
+import ReadinessIcon from '@mui/icons-material/FactCheckOutlined';
 
 export const NAVIGATION_GROUPS = [
   {
@@ -29,16 +33,20 @@ export const NAVIGATION_GROUPS = [
       { to: routes.accounts, label: 'Accounts', icon: AccountsIcon },
       { to: routes.calendar, label: 'Calendar', icon: CalendarIcon },
       { to: routes.journal, label: 'The Scroll', icon: JournalIcon },
+      {
+        to: routes.dailyProcess,
+        label: 'Daily Process',
+        icon: DailyProcessIcon,
+      },
     ],
   },
   {
     label: 'Edge',
     items: [
       {
-        to: routes.knowledge,
-        label: 'Methodology',
-        icon: JournalIcon,
-        roles: ['ROOT'],
+        to: routes.developmentPlan,
+        label: 'Development Plan',
+        icon: DevelopmentIcon,
       },
       { to: routes.strategies, label: 'Strategies', icon: StrategyIcon },
       { to: routes.playbooks, label: 'Playbooks', icon: PlaybookIcon },
@@ -51,6 +59,18 @@ export const NAVIGATION_GROUPS = [
     items: [
       { to: routes.replay, label: 'Replay', icon: ReplayIcon },
       { to: routes.backtesting, label: 'Backtesting', icon: BacktestIcon },
+      {
+        to: routes.setupLab,
+        label: 'Setup Lab',
+        icon: SetupLabIcon,
+        feature: 'setupLab',
+      },
+      {
+        to: routes.evaluationReadiness,
+        label: 'Evaluation Readiness',
+        icon: ReadinessIcon,
+        feature: 'evaluationReadiness',
+      },
       { to: routes.risk, label: 'Risk', icon: RiskIcon },
     ],
   },
@@ -68,7 +88,7 @@ export const NAVIGATION_GROUPS = [
         to: routes.administration,
         label: 'Administration',
         icon: AdminIcon,
-        roles: ['ADMIN', 'ROOT'],
+        feature: 'administration',
       },
     ],
   },
@@ -98,13 +118,17 @@ export const ROUTE_TITLES = {
   [routes.accounts]: 'Accounts & Instruments',
   [routes.calendar]: 'Calendar',
   [routes.journal]: 'The Scroll',
-  [routes.knowledge]: 'Methodology',
+  [routes.knowledge]: 'Knowledge',
+  [routes.developmentPlan]: 'Development Plan',
+  [routes.dailyProcess]: 'Daily Process',
   [routes.strategies]: 'Strategies',
   [routes.playbooks]: 'Playbooks',
   [routes.reports]: 'Reports',
   [routes.analytics]: 'Analytics',
   [routes.replay]: 'Replay',
   [routes.backtesting]: 'Backtesting',
+  [routes.setupLab]: 'Setup Lab',
+  [routes.evaluationReadiness]: 'Evaluation Readiness',
   [routes.risk]: 'Risk',
   [routes.aiPartner]: 'Tortoise AI',
   [routes.import]: 'Import',

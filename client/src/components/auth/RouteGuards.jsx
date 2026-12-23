@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import useAuthStore from '@/store/useAuthStore';
+import { isFeatureVisible } from '@/config/features';
 
 export function AuthLoadingState() {
   return (
@@ -66,6 +67,19 @@ export function AdminRoute({ children }) {
 }
 export function RootRoute({ children }) {
   return <RoleRoute roles={['ROOT']}>{children}</RoleRoute>;
+}
+
+export function FeatureRoute({ feature, children }) {
+  const role = useAuthStore((state) => state.user?.role);
+  return (
+    <StateBoundary>
+      {isFeatureVisible(feature, role) ? (
+        children || <Outlet />
+      ) : (
+        <Navigate to={routes.accessDenied} replace />
+      )}
+    </StateBoundary>
+  );
 }
 
 export default ProtectedRoute;

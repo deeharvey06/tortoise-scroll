@@ -29,9 +29,10 @@ vi.mock('@/services/instrumentSpecificationService', () => ({
 function renderAccountsPage(mode = 'dark') {
   return render(
     <ThemeProvider theme={createTortoiseTheme(mode)}>
-        <AccountsPage />
-    </ThemeProvider>
-  , { wrapper: MemoryRouter });
+      <AccountsPage />
+    </ThemeProvider>,
+    { wrapper: MemoryRouter }
+  );
 }
 
 beforeEach(() => {

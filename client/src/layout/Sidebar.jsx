@@ -13,7 +13,39 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CloseIcon from '@mui/icons-material/Close';
 import { NAVIGATION_GROUPS } from '@/layout/navigation';
+import { useTranslation } from 'react-i18next';
+
+const navigationKeys = {
+  Overview: 'navigation.overview',
+  Trading: 'navigation.trading',
+  Edge: 'navigation.edge',
+  Tools: 'navigation.tools',
+  Intelligence: 'navigation.intelligence',
+  System: 'navigation.system',
+  Dashboard: 'navigation.dashboard',
+  Trades: 'navigation.trades',
+  Accounts: 'navigation.accounts',
+  Calendar: 'navigation.calendar',
+  'The Scroll': 'navigation.journal',
+  'Daily Process': 'navigation.dailyProcess',
+  'Development Plan': 'navigation.developmentPlan',
+  Strategies: 'navigation.strategies',
+  Playbooks: 'navigation.playbooks',
+  Reports: 'navigation.reports',
+  Analytics: 'navigation.analytics',
+  Replay: 'navigation.replay',
+  Backtesting: 'navigation.backtesting',
+  'Setup Lab': 'navigation.setupLab',
+  'Evaluation Readiness': 'navigation.evaluationReadiness',
+  Risk: 'navigation.risk',
+  'Tortoise AI': 'navigation.ai',
+  Import: 'navigation.import',
+  Settings: 'navigation.settings',
+  Security: 'navigation.security',
+  Administration: 'navigation.administration',
+};
 import useAuthStore from '@/store/useAuthStore';
+import { isFeatureVisible } from '@/config/features';
 
 export const SIDEBAR_EXPANDED_WIDTH = 228;
 export const SIDEBAR_COLLAPSED_WIDTH = 72;
@@ -81,7 +113,7 @@ function Brand({ collapsed, mobile, onClose }) {
   );
 }
 
-function NavigationItem({ item, collapsed, onNavigate }) {
+function NavigationItem({ item, collapsed, onNavigate, label }) {
   const Icon = item.icon;
   const button = (
     <ListItemButton
@@ -89,7 +121,7 @@ function NavigationItem({ item, collapsed, onNavigate }) {
       to={item.to}
       end={item.to === routes.dashboard}
       onClick={onNavigate}
-      aria-label={collapsed ? item.label : undefined}
+      aria-label={collapsed ? label : undefined}
       sx={{
         minHeight: 36,
         px: collapsed ? 2 : 2.5,
@@ -120,7 +152,7 @@ function NavigationItem({ item, collapsed, onNavigate }) {
       </ListItemIcon>
       {!collapsed && (
         <ListItemText
-          primary={item.label}
+          primary={label}
           primaryTypographyProps={{
             fontSize: 13,
             fontWeight: 500,
@@ -132,7 +164,7 @@ function NavigationItem({ item, collapsed, onNavigate }) {
   );
 
   return collapsed ? (
-    <Tooltip title={item.label} placement='right' arrow>
+    <Tooltip title={label} placement='right' arrow>
       {button}
     </Tooltip>
   ) : (
@@ -147,6 +179,7 @@ export default function Sidebar({
   onNavigate,
   onClose,
 }) {
+  const { t } = useTranslation();
   const effectiveCollapsed = mobile ? false : collapsed;
   const role = useAuthStore((state) => state.user?.role);
 
@@ -195,18 +228,22 @@ export default function Sidebar({
                   textTransform: 'uppercase',
                 }}
               >
-                {group.label}
+                {t(navigationKeys[group.label] || group.label)}
               </Typography>
             )}
             <List disablePadding>
               {group.items
-                .filter((item) => !item.roles || item.roles.includes(role))
+                .filter(
+                  (item) =>
+                    !item.feature || isFeatureVisible(item.feature, role)
+                )
                 .map((item) => (
                   <NavigationItem
                     key={item.to}
                     item={item}
                     collapsed={effectiveCollapsed}
                     onNavigate={onNavigate}
+                    label={t(navigationKeys[item.label] || item.label)}
                   />
                 ))}
             </List>

@@ -2,6 +2,8 @@ import { RootOnly } from '@/components/auth/RouteGuards';
 import useInitialLoading from '@/hooks/useInitialLoading';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { useSearchParams } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
+import { routes } from '@/config/routes';
 import { useCallback, useEffect, useState } from 'react';
 
 import Box from '@mui/material/Box';
@@ -354,6 +356,14 @@ export default function JournalPage() {
               onClick={() => openCreate('daily')}
             >
               New entry
+            </Button>
+            <Button
+              component={RouterLink}
+              to={routes.dailyProcess}
+              variant='outlined'
+              size='small'
+            >
+              Daily process
             </Button>
           </Box>
         }

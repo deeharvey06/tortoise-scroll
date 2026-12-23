@@ -58,6 +58,7 @@ function MetricCard({
       </Typography>
       <Typography
         variant={emphasis === 'primary' ? 'h4' : 'h6'}
+        component='div'
         className='financial-number'
         data-testid={`kpi-${slugify(label)}-value`}
         sx={{ color, fontWeight: 700 }}

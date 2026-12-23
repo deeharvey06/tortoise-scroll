@@ -194,3 +194,23 @@ test('production error responses hide internal exception details and include a r
   );
   assert.equal(response.body.error.stack, undefined);
 });
+
+test('request schema validation errors return 400 instead of 500', async () => {
+  const { errorHandler } = await import('../src/middleware/errorHandler.js');
+  const { z } = await import('zod');
+  const isolated = express();
+  isolated.use(express.json());
+  isolated.post('/validate', (req, _res, next) => {
+    try {
+      z.object({ name: z.string() }).parse(req.body);
+    } catch (error) {
+      next(error);
+    }
+  });
+  isolated.use(errorHandler);
+
+  const response = await request(isolated).post('/validate').send({ name: 42 });
+
+  assert.equal(response.status, 400);
+  assert.match(response.body.error.message, /expected string/i);
+});

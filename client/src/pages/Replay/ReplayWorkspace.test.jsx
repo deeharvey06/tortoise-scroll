@@ -13,6 +13,7 @@ vi.mock('@/services/replayService', () => ({
   getReplayRun: vi.fn(),
   controlReplay: vi.fn(),
   addReplayEvent: vi.fn(),
+  updateReplayReview: vi.fn(),
   removeReplayEvent: vi.fn(),
   saveReplayScreenshot: vi.fn(),
 }));

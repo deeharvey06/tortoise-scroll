@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import RiskPage from './RiskPage';
-import * as riskApi from '../../services/riskService';
+import { MemoryRouter } from 'react-router-dom';
+import RiskPage from '@/pages/Risk/RiskPage';
+import * as riskApi from '@/services/riskService';
 
-vi.mock('../../services/riskService', () => ({
+vi.mock('@/services/riskService', () => ({
   fetchRiskDashboard: vi.fn(),
   saveRiskSettings: vi.fn(),
 }));
@@ -31,7 +32,11 @@ describe('RiskPage', () => {
   });
 
   it('lets users dismiss risk warnings for the current page session', async () => {
-    render(<RiskPage />);
+    render(
+      <MemoryRouter>
+        <RiskPage />
+      </MemoryRouter>
+    );
 
     expect(
       await screen.findByText('Daily loss limit reached')

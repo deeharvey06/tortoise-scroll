@@ -14,12 +14,16 @@ export const routes = Object.freeze({
   calendar: '/calendar',
   journal: '/journal',
   knowledge: '/knowledge',
+  developmentPlan: '/development-plan',
+  dailyProcess: '/daily-process',
   strategies: '/strategies',
   playbooks: '/playbooks',
   reports: '/reports',
   analytics: '/analytics',
   replay: '/replay',
   backtesting: '/backtesting',
+  setupLab: '/setup-lab',
+  evaluationReadiness: '/evaluation-readiness',
   aiPartner: '/ai-partner',
   risk: '/risk',
   import: '/import',
@@ -29,6 +33,8 @@ export const routes = Object.freeze({
 });
 
 export const tradePath = (id) => `${routes.trades}/${encodeURIComponent(id)}`;
+export const journalEntryPath = (id) =>
+  `${routes.journal}?focus=${encodeURIComponent(id)}`;
 
 export function knowledgePath(params) {
   return `${routes.knowledge}?${new URLSearchParams(params)}`;

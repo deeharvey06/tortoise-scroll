@@ -4,6 +4,7 @@ import App from '@/App';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import useAuthStore from '@/store/useAuthStore';
 import '@/styles/global.scss';
+import '@/i18n';
 
 // Bootstrap session ownership once, outside the React render lifecycle.
 const handleAuthEvent = (event) =>

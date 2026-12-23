@@ -182,7 +182,13 @@ export default function TradeFormDialog({
     if (!file) return;
     setPendingScreenshots((current) => [
       ...current,
-      { phase, file, caption: SCREENSHOT_PHASES.find((item) => item.value === phase)?.label || phase },
+      {
+        phase,
+        file,
+        caption:
+          SCREENSHOT_PHASES.find((item) => item.value === phase)?.label ||
+          phase,
+      },
     ]);
   };
 
@@ -502,7 +508,12 @@ export default function TradeFormDialog({
                 name='location'
                 control={control}
                 render={({ field }) => (
-                  <TextField {...field} label='Location' fullWidth size='small' />
+                  <TextField
+                    {...field}
+                    label='Location'
+                    fullWidth
+                    size='small'
+                  />
                 )}
               />
             </Grid>
@@ -588,7 +599,8 @@ export default function TradeFormDialog({
                 Screenshot requirements
               </Typography>
               <Alert severity='info' sx={{ mt: 1 }}>
-                Add at least Before entry and After exit. Use Missed setup when the trade was not taken.
+                Add at least Before entry and After exit. Use Missed setup when
+                the trade was not taken.
               </Alert>
             </Grid>
             {SCREENSHOT_PHASES.map((phase) => (
@@ -634,7 +646,13 @@ export default function TradeFormDialog({
                       }}
                     >
                       <Typography variant='body2' noWrap>
-                        <strong>{SCREENSHOT_PHASES.find((phase) => phase.value === screenshot.phase)?.label}</strong>{' '}
+                        <strong>
+                          {
+                            SCREENSHOT_PHASES.find(
+                              (phase) => phase.value === screenshot.phase
+                            )?.label
+                          }
+                        </strong>{' '}
                         {screenshot.file.name}
                       </Typography>
                       <Button
@@ -643,7 +661,9 @@ export default function TradeFormDialog({
                         startIcon={<DeleteIcon />}
                         onClick={() =>
                           setPendingScreenshots((current) =>
-                            current.filter((_, itemIndex) => itemIndex !== index)
+                            current.filter(
+                              (_, itemIndex) => itemIndex !== index
+                            )
                           )
                         }
                       >

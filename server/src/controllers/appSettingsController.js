@@ -6,18 +6,20 @@ import Strategy from '../models/Strategy.js';
 
 export async function getAppSettings(req, res) {
   const settings = await AppSettings.findOne(ownedFilter(req)).lean();
-  res.json(
-    settings || {
-      timezone: 'UTC',
-      currency: 'USD',
-      defaultAccountId: null,
-      defaultRiskAmount: null,
-      defaultRMultipleTarget: null,
-      defaultStrategyId: null,
-      tradingHoursStart: '09:30',
-      tradingHoursEnd: '16:00',
-    }
-  );
+  res.json({
+    timezone: 'UTC',
+    language: 'en-US',
+    locale: 'en-US',
+    timeFormat: '12h',
+    currency: 'USD',
+    defaultAccountId: null,
+    defaultRiskAmount: null,
+    defaultRMultipleTarget: null,
+    defaultStrategyId: null,
+    tradingHoursStart: '09:30',
+    tradingHoursEnd: '16:00',
+    ...settings,
+  });
 }
 
 export async function saveAppSettings(req, res) {

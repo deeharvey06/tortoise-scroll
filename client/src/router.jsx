@@ -6,10 +6,9 @@ import AppShell from '@/layout/AppShell';
 import { ErrorFallback, PageErrorBoundary } from '@/components/ErrorBoundary';
 import useAuthStore from '@/store/useAuthStore';
 import {
-  AdminRoute,
-  RootRoute,
   AuthLoadingState,
   ProtectedRoute,
+  FeatureRoute,
 } from '@/components/auth/RouteGuards';
 
 import { routes } from '@/config/routes';
@@ -44,6 +43,12 @@ const AccountsPage = lazy(() => import('@/pages/Accounts/AccountsPage'));
 const TradeDetailPage = lazy(() => import('@/pages/Trades/TradeDetailPage'));
 const CalendarPage = lazy(() => import('@/pages/Calendar/CalendarPage'));
 const KnowledgePage = lazy(() => import('@/pages/Knowledge/KnowledgePage'));
+const DevelopmentPlanPage = lazy(
+  () => import('@/pages/DevelopmentPlan/DevelopmentPlanPage')
+);
+const DailyProcessPage = lazy(
+  () => import('@/pages/DailyProcess/DailyProcessPage')
+);
 const JournalPage = lazy(() => import('@/pages/Journal/JournalPage'));
 const StrategiesPage = lazy(() => import('@/pages/Strategies/StrategiesPage'));
 const PlaybooksPage = lazy(() => import('@/pages/Playbooks/PlaybooksPage'));
@@ -52,6 +57,10 @@ const AnalyticsPage = lazy(() => import('@/pages/Analytics/AnalyticsPage'));
 const ReplayPage = lazy(() => import('@/pages/Replay/ReplayPage'));
 const BacktestingPage = lazy(
   () => import('@/pages/Backtesting/BacktestingPage')
+);
+const SetupLabPage = lazy(() => import('@/pages/SetupLab/SetupLabPage'));
+const EvaluationReadinessPage = lazy(
+  () => import('@/pages/EvaluationReadiness/EvaluationReadinessPage')
 );
 
 const AiPartnerPage = lazy(() => import('@/pages/AiPartner/AiPartnerPage'));
@@ -153,7 +162,19 @@ export function createRouter() {
           { path: routes.journal, element: withSuspense(JournalPage) },
           {
             path: routes.knowledge,
-            element: <RootRoute>{withSuspense(KnowledgePage)}</RootRoute>,
+            element: (
+              <FeatureRoute feature='knowledge'>
+                {withSuspense(KnowledgePage)}
+              </FeatureRoute>
+            ),
+          },
+          {
+            path: routes.developmentPlan,
+            element: withSuspense(DevelopmentPlanPage),
+          },
+          {
+            path: routes.dailyProcess,
+            element: withSuspense(DailyProcessPage),
           },
           { path: routes.strategies, element: withSuspense(StrategiesPage) },
           { path: routes.playbooks, element: withSuspense(PlaybooksPage) },
@@ -161,6 +182,22 @@ export function createRouter() {
           { path: routes.analytics, element: withSuspense(AnalyticsPage) },
           { path: routes.replay, element: withSuspense(ReplayPage) },
           { path: routes.backtesting, element: withSuspense(BacktestingPage) },
+          {
+            path: routes.setupLab,
+            element: (
+              <FeatureRoute feature='setupLab'>
+                {withSuspense(SetupLabPage)}
+              </FeatureRoute>
+            ),
+          },
+          {
+            path: routes.evaluationReadiness,
+            element: (
+              <FeatureRoute feature='evaluationReadiness'>
+                {withSuspense(EvaluationReadinessPage)}
+              </FeatureRoute>
+            ),
+          },
           { path: routes.aiPartner, element: withSuspense(AiPartnerPage) },
           { path: routes.risk, element: withSuspense(RiskPage) },
           { path: routes.import, element: withSuspense(ImportPage) },
@@ -169,7 +206,9 @@ export function createRouter() {
           {
             path: routes.administration,
             element: (
-              <AdminRoute>{withSuspense(AdministrationPage)}</AdminRoute>
+              <FeatureRoute feature='administration'>
+                {withSuspense(AdministrationPage)}
+              </FeatureRoute>
             ),
           },
         ],

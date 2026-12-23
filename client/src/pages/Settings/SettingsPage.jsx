@@ -18,6 +18,8 @@ import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Link as RouterLink } from 'react-router-dom';
 import BrokerConnectionsTab from '@/pages/Settings/components/BrokerConnectionsTab';
+import { useTranslation } from 'react-i18next';
+import i18n, { LANGUAGE_OPTIONS, setLocalePreference } from '@/i18n';
 
 import * as settingsApi from '@/services/settingsService';
 import * as tagApi from '@/services/tagService';
@@ -37,6 +39,7 @@ import {
 const CATEGORIES = ['setup', 'mistake', 'emotion', 'custom'];
 
 function GeneralTab({ settings, onSave, saving, accounts }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState(settings);
   useEffect(() => setForm(settings), [settings]);
 
@@ -49,7 +52,43 @@ function GeneralTab({ settings, onSave, saving, accounts }) {
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6}>
           <TextField
-            label='Timezone'
+            select
+            label={t('settings.language')}
+            helperText={t('settings.languageHelp')}
+            fullWidth
+            size='small'
+            value={form.language || 'en-US'}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, language: e.target.value }))
+            }
+          >
+            {LANGUAGE_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {t(option.key, { lng: 'en-US' })}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            select
+            label={t('settings.locale')}
+            helperText='Regional number, date, and currency presentation'
+            fullWidth
+            size='small'
+            value={form.locale || form.language || 'en-US'}
+            onChange={(e) => setForm((f) => ({ ...f, locale: e.target.value }))}
+          >
+            {LANGUAGE_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {t(option.key, { lng: 'en-US' })}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            label={t('settings.timezone')}
             fullWidth
             size='small'
             value={form.timezone}
@@ -58,6 +97,21 @@ function GeneralTab({ settings, onSave, saving, accounts }) {
             }
             helperText='e.g. UTC, America/New_York'
           />
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            select
+            label={t('settings.timeFormat')}
+            fullWidth
+            size='small'
+            value={form.timeFormat || '12h'}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, timeFormat: e.target.value }))
+            }
+          >
+            <MenuItem value='12h'>12-hour</MenuItem>
+            <MenuItem value='24h'>24-hour</MenuItem>
+          </TextField>
         </Grid>
         <Grid item xs={12} sm={6}>
           <TextField
@@ -129,7 +183,7 @@ function GeneralTab({ settings, onSave, saving, accounts }) {
           onClick={() => onSave(form)}
           disabled={saving}
         >
-          {saving ? <CircularProgress size={16} /> : 'Save'}
+          {saving ? <CircularProgress size={16} /> : t('settings.save')}
         </Button>
       </Box>
     </Panel>
@@ -545,7 +599,11 @@ export default function SettingsPage() {
   useEffect(() => {
     settingsApi
       .fetchAppSettings()
-      .then(setSettings)
+      .then(async (saved) => {
+        setSettings(saved);
+        await i18n.changeLanguage(saved.language || 'en-US');
+        setLocalePreference(saved);
+      })
       .catch((e) => setError(e.message));
     tradeApi
       .fetchAccounts()
@@ -563,7 +621,9 @@ export default function SettingsPage() {
     try {
       const saved = await settingsApi.saveAppSettings(form);
       setSettings(saved);
-      setToast('Settings saved');
+      await i18n.changeLanguage(saved.language || form.language || 'en-US');
+      setLocalePreference(saved);
+      setToast(i18n.t('settings.saved'));
     } catch (err) {
       setError(err.response?.data?.error?.message || err.message);
     } finally {

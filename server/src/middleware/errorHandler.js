@@ -12,7 +12,9 @@ export function notFound(req, res, next) {
 
 export function errorHandler(err, req, res, _next) {
   const isClientInputError =
-    err.name === 'ValidationError' || err.name === 'CastError';
+    err.name === 'ValidationError' ||
+    err.name === 'CastError' ||
+    err.name === 'ZodError';
   const statusCode =
     err.statusCode ||
     (isClientInputError

@@ -23,13 +23,16 @@ describe('application navigation', () => {
       '/accounts',
       '/calendar',
       '/journal',
-      '/knowledge',
+      '/daily-process',
+      '/development-plan',
       '/strategies',
       '/playbooks',
       '/reports',
       '/analytics',
       '/replay',
       '/backtesting',
+      '/setup-lab',
+      '/evaluation-readiness',
       '/risk',
       '/ai-partner',
       '/import',
@@ -39,18 +42,30 @@ describe('application navigation', () => {
     ]);
   });
 
-  it('restricts Methodology navigation to ROOT', () => {
-    const item = NAVIGATION_GROUPS.flatMap((group) => group.items).find(
-      (item) => item.to === '/knowledge'
+  it('does not expose a standalone Methodology destination', () => {
+    const items = NAVIGATION_GROUPS.flatMap((group) => group.items);
+    expect(items.some((item) => item.label === 'Methodology')).toBe(false);
+    expect(items.some((item) => item.to === '/knowledge')).toBe(false);
+  });
+
+  it('restricts unfinished development tools to ROOT', () => {
+    const items = NAVIGATION_GROUPS.flatMap((group) => group.items);
+    expect(items.find((item) => item.to === '/setup-lab').feature).toBe(
+      'setupLab'
     );
-    expect(item.roles).toEqual(['ROOT']);
+    expect(
+      items.find((item) => item.to === '/evaluation-readiness').feature
+    ).toBe('evaluationReadiness');
   });
 
   it('provides workspace titles for index and detail routes', () => {
     expect(getRouteTitle('/')).toBe('Dashboard');
     expect(getRouteTitle('/trades/123')).toBe('Trade Detail');
     expect(getRouteTitle('/accounts')).toBe('Accounts & Instruments');
+    expect(getRouteTitle('/development-plan')).toBe('Development Plan');
+    expect(getRouteTitle('/daily-process')).toBe('Daily Process');
     expect(getRouteTitle('/ai-partner')).toBe('Tortoise AI');
+    expect(getRouteTitle('/setup-lab')).toBe('Setup Lab');
     expect(getRouteTitle('/administration')).toBe('Administration');
     expect(getRouteTitle('/security')).toBe('Account & Security');
   });
