@@ -279,7 +279,7 @@ export default function DevelopmentPlanPage() {
         <>
           <Panel sx={{ mb: 3 }}>
             <Grid container spacing={2} alignItems='center'>
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12}>
                 <Typography variant='caption' color='text.secondary'>
                   Development plan
                 </Typography>
@@ -296,11 +296,6 @@ export default function DevelopmentPlanPage() {
                     </MenuItem>
                   ))}
                 </Select>
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <Typography variant='body2' color='text.secondary'>
-                  {plan?.description || 'No plan description'}
-                </Typography>
               </Grid>
             </Grid>
           </Panel>
