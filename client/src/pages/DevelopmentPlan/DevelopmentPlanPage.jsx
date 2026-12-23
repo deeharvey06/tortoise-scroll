@@ -555,7 +555,9 @@ export default function DevelopmentPlanPage() {
         anchor='right'
         open={Boolean(phaseDialog)}
         onClose={closePhase}
-        PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3 } }}
+        PaperProps={{
+          sx: { width: { xs: '100%', sm: 480 }, p: 3, marginTop: '52px' },
+        }}
       >
         <Typography component='h2' variant='h5' sx={{ mb: 2 }}>
           {phaseDialog?._id ? 'Review phase' : 'Add phase'}
