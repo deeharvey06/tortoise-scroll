@@ -1,7 +1,7 @@
 {
   "name": "tortoise-scroll",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.0.0",
   "description": "Local-first personal trading journal (TradeZella-style) with AI trading partner",
   "scripts": {
     "install:all": "npm ci --prefix server && npm ci --include=optional --prefix client && npm ci --prefix e2e",
