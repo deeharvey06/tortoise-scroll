@@ -555,8 +555,9 @@ export default function DevelopmentPlanPage() {
         anchor='right'
         open={Boolean(phaseDialog)}
         onClose={closePhase}
+        sx={{ zIndex: (theme) => theme.zIndex.modal }}
         PaperProps={{
-          sx: { width: { xs: '100%', sm: 480 }, p: 3, marginTop: '52px' },
+          sx: { width: { xs: '100%', sm: 480 }, p: 3 },
         }}
       >
         <Typography component='h2' variant='h5' sx={{ mb: 2 }}>
