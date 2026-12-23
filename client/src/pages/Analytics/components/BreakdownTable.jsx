@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';
 import TableHead from '@mui/material/TableHead';
@@ -20,11 +20,17 @@ import { ComparisonBarChart } from '@/components/charts';
 const ROWS_PER_PAGE = 10;
 
 export default function BreakdownTable({ title, rows = [] }) {
-  const [page, setPage] = useState(0);
+  return (
+    <BreakdownTableContent
+      key={`${title}:${rows.length}`}
+      title={title}
+      rows={rows}
+    />
+  );
+}
 
-  useEffect(() => {
-    setPage(0);
-  }, [title, rows.length]);
+function BreakdownTableContent({ title, rows }) {
+  const [page, setPage] = useState(0);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
   const currentPage = Math.min(page, pageCount - 1);

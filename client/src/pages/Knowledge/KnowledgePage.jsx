@@ -466,7 +466,10 @@ export default function KnowledgePage() {
                 onChange={(e) =>
                   setFilter({ ...filter, [key]: e.target.value, page: 1 })
                 }
-                sx={{ width: { xs: '100%', md: 'auto' }, minWidth: { md: 180 } }}
+                sx={{
+                  width: { xs: '100%', md: 'auto' },
+                  minWidth: { md: 180 },
+                }}
               >
                 <MenuItem value=''>All</MenuItem>
                 {(meta?.[key === 'kind' ? 'kinds' : 'statuses'] || []).map(
@@ -518,7 +521,8 @@ export default function KnowledgePage() {
           >
             {!list.items.length && !loading && (
               <Typography>
-                No matching knowledge. Add a source and create a review candidate.
+                No matching knowledge. Add a source and create a review
+                candidate.
               </Typography>
             )}
             {list.items.map((i) => (
@@ -537,8 +541,7 @@ export default function KnowledgePage() {
                   border: '1px solid',
                   borderColor:
                     i._id === itemId ? 'primary.main' : 'transparent',
-                  bgcolor:
-                    i._id === itemId ? 'action.selected' : 'transparent',
+                  bgcolor: i._id === itemId ? 'action.selected' : 'transparent',
                   mb: 1,
                 }}
               >
@@ -595,7 +598,11 @@ export default function KnowledgePage() {
               >
                 {editing ? 'Edit knowledge interpretation' : 'Review knowledge'}
               </Typography>
-              <Typography color='text.secondary' variant='body2' sx={{ mt: 0.5 }}>
+              <Typography
+                color='text.secondary'
+                variant='body2'
+                sx={{ mt: 0.5 }}
+              >
                 {item
                   ? 'Verify the source-backed interpretation and decide its review status.'
                   : 'Select an item in Knowledge explorer to review it here.'}
@@ -611,458 +618,456 @@ export default function KnowledgePage() {
               </IconButton>
             )}
           </Box>
-          <Collapse
-            in={Boolean(editing || item)}
-            timeout='auto'
-            unmountOnExit
-          >
+          <Collapse in={Boolean(editing || item)} timeout='auto' unmountOnExit>
             <Box sx={{ pt: 2 }}>
-            {editing ? (
-              <Stack spacing={2} sx={{ mt: 2 }}>
-                <TextField
-                  label='Knowledge name'
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                />
-                <TextField
-                  select
-                  label='Knowledge kind'
-                  value={form.kind}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      kind: e.target.value,
-                      probability:
-                        e.target.value === 'probability'
-                          ? form.probability || {
-                              statement: '',
-                              value: null,
-                              range: null,
-                              event: '',
-                              conditions: '',
-                              context: '',
-                              timeframe: '',
-                              qualifications: '',
-                              exceptions: '',
-                            }
-                          : form.probability,
-                    })
-                  }
-                >
-                  {meta?.kinds.map((k) => (
-                    <MenuItem key={k} value={k}>
-                      {k.replaceAll('_', ' ')}
-                    </MenuItem>
-                  ))}
-                </TextField>
-                <TextField
-                  label='Context dimension (extensible)'
-                  value={form.dimension}
-                  onChange={(e) =>
-                    setForm({ ...form, dimension: e.target.value })
-                  }
-                />
-                <TextField
-                  label='Classification (e.g. guideline or risk reminder)'
-                  value={form.classification}
-                  onChange={(e) =>
-                    setForm({ ...form, classification: e.target.value })
-                  }
-                />
-                <TextField
-                  label='Reviewed interpretation'
-                  multiline
-                  minRows={3}
-                  value={form.interpretation}
-                  onChange={(e) =>
-                    setForm({ ...form, interpretation: e.target.value })
-                  }
-                />
-                {detailFields.map((k) => (
+              {editing ? (
+                <Stack spacing={2} sx={{ mt: 2 }}>
                   <TextField
-                    key={k}
-                    label={k.replaceAll('_', ' ')}
-                    multiline
-                    value={form.details[k] || ''}
+                    label='Knowledge name'
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
+                  <TextField
+                    select
+                    label='Knowledge kind'
+                    value={form.kind}
                     onChange={(e) =>
                       setForm({
                         ...form,
-                        details: { ...form.details, [k]: e.target.value },
+                        kind: e.target.value,
+                        probability:
+                          e.target.value === 'probability'
+                            ? form.probability || {
+                                statement: '',
+                                value: null,
+                                range: null,
+                                event: '',
+                                conditions: '',
+                                context: '',
+                                timeframe: '',
+                                qualifications: '',
+                                exceptions: '',
+                              }
+                            : form.probability,
                       })
                     }
+                  >
+                    {meta?.kinds.map((k) => (
+                      <MenuItem key={k} value={k}>
+                        {k.replaceAll('_', ' ')}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  <TextField
+                    label='Context dimension (extensible)'
+                    value={form.dimension}
+                    onChange={(e) =>
+                      setForm({ ...form, dimension: e.target.value })
+                    }
                   />
-                ))}
-                {form.probability && (
-                  <>
-                    <Alert severity='warning'>
-                      Retain conditions and qualifications. Retracement
-                      percentages are not outcome probabilities.
-                    </Alert>
-                    {[
-                      'statement',
-                      'event',
-                      'conditions',
-                      'context',
-                      'timeframe',
-                      'qualifications',
-                      'exceptions',
-                    ].map((k) => (
+                  <TextField
+                    label='Classification (e.g. guideline or risk reminder)'
+                    value={form.classification}
+                    onChange={(e) =>
+                      setForm({ ...form, classification: e.target.value })
+                    }
+                  />
+                  <TextField
+                    label='Reviewed interpretation'
+                    multiline
+                    minRows={3}
+                    value={form.interpretation}
+                    onChange={(e) =>
+                      setForm({ ...form, interpretation: e.target.value })
+                    }
+                  />
+                  {detailFields.map((k) => (
+                    <TextField
+                      key={k}
+                      label={k.replaceAll('_', ' ')}
+                      multiline
+                      value={form.details[k] || ''}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          details: { ...form.details, [k]: e.target.value },
+                        })
+                      }
+                    />
+                  ))}
+                  {form.probability && (
+                    <>
+                      <Alert severity='warning'>
+                        Retain conditions and qualifications. Retracement
+                        percentages are not outcome probabilities.
+                      </Alert>
+                      {[
+                        'statement',
+                        'event',
+                        'conditions',
+                        'context',
+                        'timeframe',
+                        'qualifications',
+                        'exceptions',
+                      ].map((k) => (
+                        <TextField
+                          key={k}
+                          label={`Probability ${k}`}
+                          multiline
+                          value={form.probability[k] || ''}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              probability: {
+                                ...form.probability,
+                                [k]: e.target.value,
+                              },
+                            })
+                          }
+                        />
+                      ))}
+                      {[0, 1].map((index) => (
+                        <TextField
+                          key={index}
+                          label={
+                            index === 0
+                              ? 'Probability range minimum (optional)'
+                              : 'Probability range maximum (optional)'
+                          }
+                          type='number'
+                          value={form.probability.range?.[index] ?? ''}
+                          onChange={(e) => {
+                            const range = [
+                              ...(form.probability.range || [0, 100]),
+                            ];
+                            range[index] =
+                              e.target.value === ''
+                                ? null
+                                : Number(e.target.value);
+                            setForm({
+                              ...form,
+                              probability: {
+                                ...form.probability,
+                                range: range.some((v) => v == null)
+                                  ? null
+                                  : range,
+                              },
+                            });
+                          }}
+                        />
+                      ))}
                       <TextField
-                        key={k}
-                        label={`Probability ${k}`}
-                        multiline
-                        value={form.probability[k] || ''}
+                        label='Probability percentage (optional)'
+                        type='number'
+                        value={form.probability.value ?? ''}
                         onChange={(e) =>
                           setForm({
                             ...form,
                             probability: {
                               ...form.probability,
-                              [k]: e.target.value,
+                              value:
+                                e.target.value === ''
+                                  ? null
+                                  : Number(e.target.value),
                             },
                           })
                         }
                       />
-                    ))}
-                    {[0, 1].map((index) => (
-                      <TextField
-                        key={index}
-                        label={
-                          index === 0
-                            ? 'Probability range minimum (optional)'
-                            : 'Probability range maximum (optional)'
-                        }
-                        type='number'
-                        value={form.probability.range?.[index] ?? ''}
-                        onChange={(e) => {
-                          const range = [
-                            ...(form.probability.range || [0, 100]),
-                          ];
-                          range[index] =
-                            e.target.value === ''
-                              ? null
-                              : Number(e.target.value);
-                          setForm({
-                            ...form,
-                            probability: {
-                              ...form.probability,
-                              range: range.some((v) => v == null)
-                                ? null
-                                : range,
-                            },
-                          });
-                        }}
-                      />
-                    ))}
-                    <TextField
-                      label='Probability percentage (optional)'
-                      type='number'
-                      value={form.probability.value ?? ''}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          probability: {
-                            ...form.probability,
-                            value:
-                              e.target.value === ''
-                                ? null
-                                : Number(e.target.value),
-                          },
-                        })
-                      }
-                    />
-                  </>
-                )}
-                <TextField
-                  label='Review notes / ambiguity'
-                  multiline
-                  value={form.reviewNotes}
-                  onChange={(e) =>
-                    setForm({ ...form, reviewNotes: e.target.value })
-                  }
-                />
-                <Button disabled={busy} onClick={save} variant='contained'>
-                  Save as Needs Review
-                </Button>
-              </Stack>
-            ) : item ? (
-              <>
-                <KnowledgeCards items={[item]} />
-                {item.reviewNotes && (
-                  <Alert severity='warning'>{item.reviewNotes}</Alert>
-                )}
-                <Button
-                  onClick={() => {
-                    setForm(editable(item));
-                    setEditing(true);
-                  }}
-                >
-                  Edit interpretation
-                </Button>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={verified}
-                      onChange={(e) => setVerified(e.target.checked)}
-                    />
-                  }
-                  label='I verified this interpretation and its qualifications against the source'
-                />
-                <Stack direction='row' flexWrap='wrap'>
-                  {['approved', 'rejected', 'superseded'].map((status) => (
-                    <Button
-                      key={status}
-                      disabled={busy || (status === 'approved' && !verified)}
-                      onClick={() => review(status)}
-                    >
-                      {status === 'approved'
-                        ? 'Approve'
-                        : status === 'rejected'
-                          ? 'Reject'
-                          : 'Supersede'}
-                    </Button>
-                  ))}
+                    </>
+                  )}
+                  <TextField
+                    label='Review notes / ambiguity'
+                    multiline
+                    value={form.reviewNotes}
+                    onChange={(e) =>
+                      setForm({ ...form, reviewNotes: e.target.value })
+                    }
+                  />
+                  <Button disabled={busy} onClick={save} variant='contained'>
+                    Save as Needs Review
+                  </Button>
                 </Stack>
-                {item.status === 'approved' && (
-                  <Stack spacing={2} sx={{ mt: 2 }}>
-                    <Typography variant='h6'>
-                      Strategy / Playbook building block
-                    </Typography>
-                    <TextField
-                      select
-                      label='Destination type'
-                      value={targetType}
-                      onChange={(e) => {
-                        setTargetType(e.target.value);
-                        setTargetId('');
-                      }}
-                    >
-                      {['strategy', 'playbook'].map((t) => (
-                        <MenuItem key={t} value={t}>
-                          {t}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                    <TextField
-                      select
-                      label='Enrich existing or create draft'
-                      value={targetId}
-                      onChange={(e) => setTargetId(e.target.value)}
-                    >
-                      <MenuItem value=''>Create inactive draft</MenuItem>
-                      {targets[targetType].map((t) => (
-                        <MenuItem key={t._id} value={t._id}>
-                          {t.name || t.setupName}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                    <Button
-                      disabled={busy}
-                      onClick={() =>
-                        run(async () => {
-                          await api.post('/knowledge/attach', {
-                            type: targetType,
-                            targetId: targetId || null,
-                            knowledgeIds: [item._id],
-                          });
-                          setNotice(
-                            'Approved knowledge linked. New drafts are inactive; repeat requests reuse the draft.'
-                          );
-                        })
-                      }
-                    >
-                      Link approved knowledge
-                    </Button>
-                    <Button
-                      component={Link}
-                      to={
-                        targetType === 'strategy'
-                          ? routes.strategies
-                          : routes.playbooks
-                      }
-                    >
-                      Open {targetType}s
-                    </Button>
-                  </Stack>
-                )}
-                <Typography variant='h6' sx={{ mt: 3 }}>
-                  Source-backed relationships
-                </Typography>
-                {relations.map((r) => (
-                  <Box key={r._id}>
-                    <Typography>
-                      {r.type.replaceAll('_', ' ')} · {r.status}
-                    </Typography>
-                    <Typography>{r.evidence}</Typography>
-                    <Button
-                      onClick={() =>
-                        setRelation({
-                          to: r.to,
-                          from: r.from,
-                          type: r.type,
-                          evidence: r.evidence,
-                          _id: r._id,
-                          revision: r.revision,
-                          references: r.references,
-                        })
-                      }
-                    >
-                      Edit relationship
-                    </Button>
-                    {['rejected', 'superseded'].map((status) => (
+              ) : item ? (
+                <>
+                  <KnowledgeCards items={[item]} />
+                  {item.reviewNotes && (
+                    <Alert severity='warning'>{item.reviewNotes}</Alert>
+                  )}
+                  <Button
+                    onClick={() => {
+                      setForm(editable(item));
+                      setEditing(true);
+                    }}
+                  >
+                    Edit interpretation
+                  </Button>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={verified}
+                        onChange={(e) => setVerified(e.target.checked)}
+                      />
+                    }
+                    label='I verified this interpretation and its qualifications against the source'
+                  />
+                  <Stack direction='row' flexWrap='wrap'>
+                    {['approved', 'rejected', 'superseded'].map((status) => (
                       <Button
                         key={status}
+                        disabled={busy || (status === 'approved' && !verified)}
+                        onClick={() => review(status)}
+                      >
+                        {status === 'approved'
+                          ? 'Approve'
+                          : status === 'rejected'
+                            ? 'Reject'
+                            : 'Supersede'}
+                      </Button>
+                    ))}
+                  </Stack>
+                  {item.status === 'approved' && (
+                    <Stack spacing={2} sx={{ mt: 2 }}>
+                      <Typography variant='h6'>
+                        Strategy / Playbook building block
+                      </Typography>
+                      <TextField
+                        select
+                        label='Destination type'
+                        value={targetType}
+                        onChange={(e) => {
+                          setTargetType(e.target.value);
+                          setTargetId('');
+                        }}
+                      >
+                        {['strategy', 'playbook'].map((t) => (
+                          <MenuItem key={t} value={t}>
+                            {t}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                      <TextField
+                        select
+                        label='Enrich existing or create draft'
+                        value={targetId}
+                        onChange={(e) => setTargetId(e.target.value)}
+                      >
+                        <MenuItem value=''>Create inactive draft</MenuItem>
+                        {targets[targetType].map((t) => (
+                          <MenuItem key={t._id} value={t._id}>
+                            {t.name || t.setupName}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                      <Button
                         disabled={busy}
                         onClick={() =>
                           run(async () => {
-                            await api.post(
-                              `/knowledge/relationships/${r._id}/review`,
-                              { revision: r.revision, status }
+                            await api.post('/knowledge/attach', {
+                              type: targetType,
+                              targetId: targetId || null,
+                              knowledgeIds: [item._id],
+                            });
+                            setNotice(
+                              'Approved knowledge linked. New drafts are inactive; repeat requests reuse the draft.'
                             );
-                            setRelations(
-                              (
-                                await api.get('/knowledge/relationships', {
-                                  params: { itemId: item._id },
-                                })
-                              ).data
-                            );
-                            setNotice(`Relationship ${status}.`);
                           })
                         }
                       >
-                        {status === 'rejected'
-                          ? 'Reject relationship'
-                          : 'Supersede relationship'}
+                        Link approved knowledge
                       </Button>
-                    ))}
-                    <Button
-                      component={Link}
-                      to={knowledgePath({
-                        item: r.from === item._id ? r.to : r.from,
-                      })}
-                    >
-                      Related knowledge
-                    </Button>
-                    {r.status !== 'approved' && (
                       <Button
-                        disabled={busy || !verified}
+                        component={Link}
+                        to={
+                          targetType === 'strategy'
+                            ? routes.strategies
+                            : routes.playbooks
+                        }
+                      >
+                        Open {targetType}s
+                      </Button>
+                    </Stack>
+                  )}
+                  <Typography variant='h6' sx={{ mt: 3 }}>
+                    Source-backed relationships
+                  </Typography>
+                  {relations.map((r) => (
+                    <Box key={r._id}>
+                      <Typography>
+                        {r.type.replaceAll('_', ' ')} · {r.status}
+                      </Typography>
+                      <Typography>{r.evidence}</Typography>
+                      <Button
                         onClick={() =>
-                          run(async () => {
-                            await api.post(
-                              `/knowledge/relationships/${r._id}/review`,
-                              {
-                                revision: r.revision,
-                                status: 'approved',
-                                verification: true,
-                              }
-                            );
-                            setRelations(
-                              (
-                                await api.get('/knowledge/relationships', {
-                                  params: { itemId: item._id },
-                                })
-                              ).data
-                            );
-                            setNotice('Relationship approved.');
+                          setRelation({
+                            to: r.to,
+                            from: r.from,
+                            type: r.type,
+                            evidence: r.evidence,
+                            _id: r._id,
+                            revision: r.revision,
+                            references: r.references,
                           })
                         }
                       >
-                        Approve verified relationship
+                        Edit relationship
                       </Button>
-                    )}
-                  </Box>
-                ))}
-                <Stack spacing={2} sx={{ mt: 2 }}>
-                  <TextField
-                    select
-                    label='Related item'
-                    value={relation.to}
-                    onChange={(e) =>
-                      setRelation({ ...relation, to: e.target.value })
-                    }
-                  >
-                    <MenuItem value=''>Select another item</MenuItem>
-                    {list.items
-                      .filter((i) => i._id !== (relation.from || item._id))
-                      .map((i) => (
-                        <MenuItem key={i._id} value={i._id}>
-                          {i.name}
+                      {['rejected', 'superseded'].map((status) => (
+                        <Button
+                          key={status}
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              await api.post(
+                                `/knowledge/relationships/${r._id}/review`,
+                                { revision: r.revision, status }
+                              );
+                              setRelations(
+                                (
+                                  await api.get('/knowledge/relationships', {
+                                    params: { itemId: item._id },
+                                  })
+                                ).data
+                              );
+                              setNotice(`Relationship ${status}.`);
+                            })
+                          }
+                        >
+                          {status === 'rejected'
+                            ? 'Reject relationship'
+                            : 'Supersede relationship'}
+                        </Button>
+                      ))}
+                      <Button
+                        component={Link}
+                        to={knowledgePath({
+                          item: r.from === item._id ? r.to : r.from,
+                        })}
+                      >
+                        Related knowledge
+                      </Button>
+                      {r.status !== 'approved' && (
+                        <Button
+                          disabled={busy || !verified}
+                          onClick={() =>
+                            run(async () => {
+                              await api.post(
+                                `/knowledge/relationships/${r._id}/review`,
+                                {
+                                  revision: r.revision,
+                                  status: 'approved',
+                                  verification: true,
+                                }
+                              );
+                              setRelations(
+                                (
+                                  await api.get('/knowledge/relationships', {
+                                    params: { itemId: item._id },
+                                  })
+                                ).data
+                              );
+                              setNotice('Relationship approved.');
+                            })
+                          }
+                        >
+                          Approve verified relationship
+                        </Button>
+                      )}
+                    </Box>
+                  ))}
+                  <Stack spacing={2} sx={{ mt: 2 }}>
+                    <TextField
+                      select
+                      label='Related item'
+                      value={relation.to}
+                      onChange={(e) =>
+                        setRelation({ ...relation, to: e.target.value })
+                      }
+                    >
+                      <MenuItem value=''>Select another item</MenuItem>
+                      {list.items
+                        .filter((i) => i._id !== (relation.from || item._id))
+                        .map((i) => (
+                          <MenuItem key={i._id} value={i._id}>
+                            {i.name}
+                          </MenuItem>
+                        ))}
+                    </TextField>
+                    <TextField
+                      select
+                      label='Relationship'
+                      value={relation.type}
+                      onChange={(e) =>
+                        setRelation({ ...relation, type: e.target.value })
+                      }
+                    >
+                      {meta?.relationshipTypes.map((t) => (
+                        <MenuItem key={t} value={t}>
+                          {t.replaceAll('_', ' ')}
                         </MenuItem>
                       ))}
-                  </TextField>
-                  <TextField
-                    select
-                    label='Relationship'
-                    value={relation.type}
-                    onChange={(e) =>
-                      setRelation({ ...relation, type: e.target.value })
-                    }
-                  >
-                    {meta?.relationshipTypes.map((t) => (
-                      <MenuItem key={t} value={t}>
-                        {t.replaceAll('_', ' ')}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField
-                    label='Explicit source evidence for this relationship'
-                    multiline
-                    value={relation.evidence}
-                    onChange={(e) =>
-                      setRelation({ ...relation, evidence: e.target.value })
-                    }
-                  />
-                  <Button
-                    disabled={busy || !relation.to || !relation.evidence.trim()}
-                    onClick={() =>
-                      run(async () => {
-                        const payload = {
-                          from: relation.from || item._id,
-                          to: relation.to,
-                          type: relation.type,
-                          evidence: relation.evidence,
-                          references: cleanReferences(
-                            relation.references || item.references
-                          ),
-                        };
-                        if (relation._id)
-                          await api.put(
-                            `/knowledge/relationships/${relation._id}`,
-                            { ...payload, revision: relation.revision }
+                    </TextField>
+                    <TextField
+                      label='Explicit source evidence for this relationship'
+                      multiline
+                      value={relation.evidence}
+                      onChange={(e) =>
+                        setRelation({ ...relation, evidence: e.target.value })
+                      }
+                    />
+                    <Button
+                      disabled={
+                        busy || !relation.to || !relation.evidence.trim()
+                      }
+                      onClick={() =>
+                        run(async () => {
+                          const payload = {
+                            from: relation.from || item._id,
+                            to: relation.to,
+                            type: relation.type,
+                            evidence: relation.evidence,
+                            references: cleanReferences(
+                              relation.references || item.references
+                            ),
+                          };
+                          if (relation._id)
+                            await api.put(
+                              `/knowledge/relationships/${relation._id}`,
+                              { ...payload, revision: relation.revision }
+                            );
+                          else
+                            await api.post('/knowledge/relationships', payload);
+                          setRelation({
+                            to: '',
+                            type: 'related_to',
+                            evidence: '',
+                          });
+                          setRelations(
+                            (
+                              await api.get('/knowledge/relationships', {
+                                params: { itemId: item._id },
+                              })
+                            ).data
                           );
-                        else
-                          await api.post('/knowledge/relationships', payload);
-                        setRelation({
-                          to: '',
-                          type: 'related_to',
-                          evidence: '',
-                        });
-                        setRelations(
-                          (
-                            await api.get('/knowledge/relationships', {
-                              params: { itemId: item._id },
-                            })
-                          ).data
-                        );
-                        setNotice('Relationship saved for review.');
-                      })
-                    }
-                  >
-                    Save relationship for review
-                  </Button>
-                </Stack>
-                {item.history?.length > 0 && (
-                  <Box sx={{ mt: 2 }}>
-                    <Typography variant='h6'>Review history</Typography>
-                    {item.history.map((h, i) => (
-                      <Typography key={i}>
-                        Revision {h.revision}: {h.action} ·{' '}
-                        {new Date(h.at).toLocaleString()} {h.note}
-                      </Typography>
-                    ))}
-                  </Box>
-                )}
-              </>
-            ) : null}
+                          setNotice('Relationship saved for review.');
+                        })
+                      }
+                    >
+                      Save relationship for review
+                    </Button>
+                  </Stack>
+                  {item.history?.length > 0 && (
+                    <Box sx={{ mt: 2 }}>
+                      <Typography variant='h6'>Review history</Typography>
+                      {item.history.map((h, i) => (
+                        <Typography key={i}>
+                          Revision {h.revision}: {h.action} ·{' '}
+                          {new Date(h.at).toLocaleString()} {h.note}
+                        </Typography>
+                      ))}
+                    </Box>
+                  )}
+                </>
+              ) : null}
             </Box>
           </Collapse>
         </Panel>

@@ -1,7 +1,10 @@
 import api from '@/services/api';
 
 export async function fetchDailyProcess(date, signal) {
-  const { data } = await api.get('/daily-process', { params: { date }, signal });
+  const { data } = await api.get('/daily-process', {
+    params: { date },
+    signal,
+  });
   return data;
 }
 

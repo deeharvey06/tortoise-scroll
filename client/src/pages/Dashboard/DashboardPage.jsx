@@ -95,14 +95,36 @@ export default function DashboardPage() {
         eyebrow='Command center'
         description='Performance, risk, repeatability, and the evidence behind your current results.'
         actions={
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <Button component={RouterLink} to={routes.dailyProcess} variant='outlined' size='small'>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Button
+              component={RouterLink}
+              to={routes.dailyProcess}
+              variant='outlined'
+              size='small'
+            >
               Daily process
             </Button>
-            <Button component={RouterLink} to={routes.import} variant='outlined' size='small'>
+            <Button
+              component={RouterLink}
+              to={routes.import}
+              variant='outlined'
+              size='small'
+            >
               Import trades
             </Button>
-            <Button component={RouterLink} to={routes.risk} variant='outlined' size='small'>
+            <Button
+              component={RouterLink}
+              to={routes.risk}
+              variant='outlined'
+              size='small'
+            >
               Risk
             </Button>
           </Box>

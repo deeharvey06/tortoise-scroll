@@ -30,25 +30,32 @@ const createSchema = z
     training: z
       .object({
         type: z.enum(['missed-trade', 'general']),
-        sourceTradeId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+        sourceTradeId: z
+          .string()
+          .regex(/^[a-f\d]{24}$/i)
+          .optional(),
       })
       .strict()
       .optional(),
   })
   .strict();
-const reviewSchema = z.object({
-  contextClassification: z.string().max(1000).default(''),
-  setupClassification: z.string().max(1000).default(''),
-  decisionQuality: z.string().max(1000).default(''),
-  outcomeReview: z.string().max(2000).default(''),
-  lessonsLearned: z.string().max(2000).default(''),
-  rating: z.number().int().min(1).max(5).nullable().default(null),
-}).strict();
-const reviewUpdateSchema = z.object({
-  version,
-  review: reviewSchema,
-  assignmentStatus: z.enum(['assigned', 'in-progress', 'complete']),
-}).strict();
+const reviewSchema = z
+  .object({
+    contextClassification: z.string().max(1000).default(''),
+    setupClassification: z.string().max(1000).default(''),
+    decisionQuality: z.string().max(1000).default(''),
+    outcomeReview: z.string().max(2000).default(''),
+    lessonsLearned: z.string().max(2000).default(''),
+    rating: z.number().int().min(1).max(5).nullable().default(null),
+  })
+  .strict();
+const reviewUpdateSchema = z
+  .object({
+    version,
+    review: reviewSchema,
+    assignmentStatus: z.enum(['assigned', 'in-progress', 'complete']),
+  })
+  .strict();
 const controlSchema = z.discriminatedUnion('action', [
   z
     .object({
@@ -262,7 +269,11 @@ export function createReplayService({
         barCount: candles.length,
         historicalTrades,
         training: training
-          ? { ...training, assignmentStatus: 'assigned', assignedAt: new Date() }
+          ? {
+              ...training,
+              assignmentStatus: 'assigned',
+              assignedAt: new Date(),
+            }
           : undefined,
       });
       return projectReplay(saved.toObject(), candles);
@@ -324,7 +335,8 @@ export function createReplayService({
         $set: {
           review: parsed.review,
           'training.assignmentStatus': parsed.assignmentStatus,
-          'training.completedAt': parsed.assignmentStatus === 'complete' ? new Date() : null,
+          'training.completedAt':
+            parsed.assignmentStatus === 'complete' ? new Date() : null,
         },
       };
       return projectReplay(

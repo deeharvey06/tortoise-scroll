@@ -54,7 +54,9 @@ describe('ImportPage execution workflow', () => {
     const input = container.querySelector('input[type="file"]');
     const file = new File(['Trade History'], 'tos.csv', { type: 'text/csv' });
     fireEvent.change(input, { target: { files: [file] } });
-    fireEvent.mouseDown(screen.getByRole('combobox', { name: /Import into account/ }));
+    fireEvent.mouseDown(
+      screen.getByRole('combobox', { name: /Import into account/ })
+    );
     fireEvent.click(await screen.findByRole('option', { name: 'Main' }));
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
 
@@ -108,7 +110,9 @@ describe('ImportPage execution workflow', () => {
     fireEvent.change(input, {
       target: { files: [new File(['x'], 'tos.csv', { type: 'text/csv' })] },
     });
-    fireEvent.mouseDown(screen.getByRole('combobox', { name: /Import into account/ }));
+    fireEvent.mouseDown(
+      screen.getByRole('combobox', { name: /Import into account/ })
+    );
     fireEvent.click(await screen.findByRole('option', { name: 'Main' }));
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
     await screen.findByText('Execution format detected');

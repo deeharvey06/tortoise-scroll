@@ -1,7 +1,11 @@
 import Typography from '@mui/material/Typography';
 import usePrivacyStore from '@/store/usePrivacyStore';
 
-export default function SensitiveValue({ children, component = 'span', ...props }) {
+export default function SensitiveValue({
+  children,
+  component = 'span',
+  ...props
+}) {
   const privacyMode = usePrivacyStore((state) => state.privacyMode);
 
   return (

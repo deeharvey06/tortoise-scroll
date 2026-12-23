@@ -54,5 +54,7 @@ export async function syncDailyProcessJournalEntry(req, record) {
 
 export async function syncAllDailyProcessJournalEntries(req) {
   const records = await DailyProcess.find(ownedFilter(req)).lean();
-  await Promise.all(records.map((record) => syncDailyProcessJournalEntry(req, record)));
+  await Promise.all(
+    records.map((record) => syncDailyProcessJournalEntry(req, record))
+  );
 }

@@ -4,7 +4,12 @@ const { Schema } = mongoose;
 
 const dailyProcessSchema = new Schema(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     date: { type: String, required: true },
     accountId: { type: Schema.Types.ObjectId, ref: 'Account', default: null },
     riskSnapshot: { type: Schema.Types.Mixed, default: undefined },
@@ -18,7 +23,11 @@ const dailyProcessSchema = new Schema(
       alwaysIn: { type: String, default: '', maxlength: 500 },
       pullbackDepth: { type: String, default: '', maxlength: 500 },
       keyLevels: { type: String, default: '', maxlength: 2000 },
-      bias: { type: String, enum: ['', 'bullish', 'bearish', 'unclear'], default: '' },
+      bias: {
+        type: String,
+        enum: ['', 'bullish', 'bearish', 'unclear'],
+        default: '',
+      },
       invalidation: { type: String, default: '', maxlength: 1000 },
     },
     rulesOfEngagement: {

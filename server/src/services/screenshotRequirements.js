@@ -1,8 +1,4 @@
-export const SCREENSHOT_PHASES = [
-  'before-entry',
-  'after-exit',
-  'missed-setup',
-];
+export const SCREENSHOT_PHASES = ['before-entry', 'after-exit', 'missed-setup'];
 
 export function getScreenshotRequirements(trade) {
   const phases = new Set(

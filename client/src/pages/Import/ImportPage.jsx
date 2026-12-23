@@ -192,7 +192,14 @@ export default function ImportPage() {
         title='Import trades'
         description='Bring broker CSV exports into your permanent trading record through a controlled, reviewable workflow.'
         actions={
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end',
+            }}
+          >
             <Button href={routes.accounts} variant='outlined' size='small'>
               Accounts
             </Button>
@@ -407,13 +414,25 @@ export default function ImportPage() {
           ) : (
             <>
               <Alert severity='info' sx={{ mb: 2 }}>
-                Preview only — review field mapping and row counts before any trades are committed.
+                Preview only — review field mapping and row counts before any
+                trades are committed.
               </Alert>
               {validationSummary && (
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-                  <StatusBadge label={`${validationSummary.validRows} valid rows`} tone='positive' />
-                  <StatusBadge label={`${validationSummary.invalidRows} invalid rows`} tone={validationSummary.invalidRows ? 'negative' : 'neutral'} />
-                  <StatusBadge label={`${validationSummary.duplicateRows} duplicate rows`} tone='warning' />
+                  <StatusBadge
+                    label={`${validationSummary.validRows} valid rows`}
+                    tone='positive'
+                  />
+                  <StatusBadge
+                    label={`${validationSummary.invalidRows} invalid rows`}
+                    tone={
+                      validationSummary.invalidRows ? 'negative' : 'neutral'
+                    }
+                  />
+                  <StatusBadge
+                    label={`${validationSummary.duplicateRows} duplicate rows`}
+                    tone='warning'
+                  />
                 </Box>
               )}
               <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
@@ -488,8 +507,10 @@ export default function ImportPage() {
             }
           />
           <Alert severity='warning' sx={{ mb: 3 }}>
-            Confirming will write the previewed file to {accounts.find((account) => account._id === accountId)?.name || 'the selected account'}.
-            Existing duplicates are skipped and cannot be silently merged.
+            Confirming will write the previewed file to{' '}
+            {accounts.find((account) => account._id === accountId)?.name ||
+              'the selected account'}
+            . Existing duplicates are skipped and cannot be silently merged.
           </Alert>
 
           <Typography variant='body2' sx={{ mb: 1 }}>

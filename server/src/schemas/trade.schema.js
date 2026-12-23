@@ -46,7 +46,10 @@ export const tradeBaseSchema = z.object({
       riskDefined: false,
       managementPlanned: false,
     }),
-  tradeValidity: z.enum(['', 'valid', 'invalid', 'missed']).optional().default(''),
+  tradeValidity: z
+    .enum(['', 'valid', 'invalid', 'missed'])
+    .optional()
+    .default(''),
   hesitation: z
     .object({
       occurred: z.boolean().default(false),

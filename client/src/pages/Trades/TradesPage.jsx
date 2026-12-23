@@ -2,7 +2,7 @@ import useInitialLoading from '@/hooks/useInitialLoading';
 import RefreshStatus from '@/components/ui/RefreshStatus';
 import { routes, tradePath } from '@/config/routes';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
@@ -98,7 +98,6 @@ function formatDuration(seconds) {
 }
 
 export default function TradesPage() {
-  const navigate = useNavigate();
   const location = useLocation();
   const filters = useFilterStore();
 

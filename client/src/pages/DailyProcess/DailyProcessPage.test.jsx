@@ -24,7 +24,9 @@ vi.mock('@/services/riskService', () => ({
 function renderPage() {
   return render(
     <MemoryRouter>
-      <ThemeProvider theme={createTheme()}><DailyProcessPage /></ThemeProvider>
+      <ThemeProvider theme={createTheme()}>
+        <DailyProcessPage />
+      </ThemeProvider>
     </MemoryRouter>
   );
 }
@@ -34,17 +36,31 @@ describe('DailyProcessPage', () => {
     dailyProcessApi.fetchDailyProcess.mockResolvedValue({});
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'Daily trading readiness' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Prepare before the market moves' })).toBeVisible();
-    expect(screen.getByLabelText('Confirm you are fit to trade today')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Daily trading readiness' })
+    ).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Prepare before the market moves' })
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText('Confirm you are fit to trade today')
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: '2. Ready' }));
-    expect(screen.getByRole('heading', { name: 'IF/THEN rules' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Risk limit policy' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'IF/THEN rules' })
+    ).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Risk limit policy' })
+    ).toBeVisible();
     fireEvent.click(screen.getByRole('tab', { name: '3. Review' }));
-    expect(screen.getByRole('heading', { name: 'Post-market review' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Post-market review' })
+    ).toBeVisible();
     expect(screen.getByLabelText('What went right')).toBeVisible();
     expect(screen.getByLabelText('What went wrong')).toBeVisible();
-    expect(screen.getByLabelText('One improvement for next session')).toBeVisible();
+    expect(
+      screen.getByLabelText('One improvement for next session')
+    ).toBeVisible();
   });
 
   it('saves the edited process', async () => {
@@ -55,8 +71,12 @@ describe('DailyProcessPage', () => {
     fireEvent.click(screen.getByLabelText('Timeframes reviewed'));
     fireEvent.click(screen.getByRole('button', { name: 'Save daily process' }));
 
-    await waitFor(() => expect(dailyProcessApi.saveDailyProcess).toHaveBeenCalledWith(expect.objectContaining({
-      premarket: expect.objectContaining({ timeframeReview: true }),
-    })));
+    await waitFor(() =>
+      expect(dailyProcessApi.saveDailyProcess).toHaveBeenCalledWith(
+        expect.objectContaining({
+          premarket: expect.objectContaining({ timeframeReview: true }),
+        })
+      )
+    );
   });
 });

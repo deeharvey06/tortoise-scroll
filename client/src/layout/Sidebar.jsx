@@ -16,8 +16,33 @@ import { NAVIGATION_GROUPS } from '@/layout/navigation';
 import { useTranslation } from 'react-i18next';
 
 const navigationKeys = {
-  Overview: 'navigation.overview', Trading: 'navigation.trading', Edge: 'navigation.edge', Tools: 'navigation.tools', Intelligence: 'navigation.intelligence', System: 'navigation.system',
-  Dashboard: 'navigation.dashboard', Trades: 'navigation.trades', Accounts: 'navigation.accounts', Calendar: 'navigation.calendar', 'The Scroll': 'navigation.journal', 'Daily Process': 'navigation.dailyProcess', 'Development Plan': 'navigation.developmentPlan', Strategies: 'navigation.strategies', Playbooks: 'navigation.playbooks', Reports: 'navigation.reports', Analytics: 'navigation.analytics', Replay: 'navigation.replay', Backtesting: 'navigation.backtesting', 'Setup Lab': 'navigation.setupLab', 'Evaluation Readiness': 'navigation.evaluationReadiness', Risk: 'navigation.risk', 'Tortoise AI': 'navigation.ai', Import: 'navigation.import', Settings: 'navigation.settings', Security: 'navigation.security', Administration: 'navigation.administration',
+  Overview: 'navigation.overview',
+  Trading: 'navigation.trading',
+  Edge: 'navigation.edge',
+  Tools: 'navigation.tools',
+  Intelligence: 'navigation.intelligence',
+  System: 'navigation.system',
+  Dashboard: 'navigation.dashboard',
+  Trades: 'navigation.trades',
+  Accounts: 'navigation.accounts',
+  Calendar: 'navigation.calendar',
+  'The Scroll': 'navigation.journal',
+  'Daily Process': 'navigation.dailyProcess',
+  'Development Plan': 'navigation.developmentPlan',
+  Strategies: 'navigation.strategies',
+  Playbooks: 'navigation.playbooks',
+  Reports: 'navigation.reports',
+  Analytics: 'navigation.analytics',
+  Replay: 'navigation.replay',
+  Backtesting: 'navigation.backtesting',
+  'Setup Lab': 'navigation.setupLab',
+  'Evaluation Readiness': 'navigation.evaluationReadiness',
+  Risk: 'navigation.risk',
+  'Tortoise AI': 'navigation.ai',
+  Import: 'navigation.import',
+  Settings: 'navigation.settings',
+  Security: 'navigation.security',
+  Administration: 'navigation.administration',
 };
 import useAuthStore from '@/store/useAuthStore';
 import { isFeatureVisible } from '@/config/features';
@@ -208,7 +233,10 @@ export default function Sidebar({
             )}
             <List disablePadding>
               {group.items
-                .filter((item) => !item.feature || isFeatureVisible(item.feature, role))
+                .filter(
+                  (item) =>
+                    !item.feature || isFeatureVisible(item.feature, role)
+                )
                 .map((item) => (
                   <NavigationItem
                     key={item.to}

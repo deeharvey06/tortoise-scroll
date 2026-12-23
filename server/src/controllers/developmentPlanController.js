@@ -12,6 +12,11 @@ const reviewSchema = z.object({
   note: z.string().trim().max(4000).default(''),
 });
 
+const phaseStatusSchema = z.preprocess(
+  (status) => (status === 'locked' ? 'upcoming' : status),
+  z.enum(['upcoming', 'current', 'complete', 'archived']).default('upcoming')
+);
+
 const phaseSchema = z.object({
   _id: z.string().optional(),
   title: z.string().trim().min(1).max(200),
@@ -21,7 +26,7 @@ const phaseSchema = z.object({
   tasks: z.array(taskSchema).default([]),
   milestones: z.array(z.string().max(1000)).default([]),
   completionCriteria: z.array(z.string().max(1000)).default([]),
-  status: z.enum(['upcoming', 'current', 'complete', 'archived']).default('upcoming'),
+  status: phaseStatusSchema,
   startDate: z.coerce.date().nullable().optional(),
   targetDate: z.coerce.date().nullable().optional(),
   completedAt: z.coerce.date().nullable().optional(),
@@ -41,14 +46,32 @@ const planSchema = z.object({
 });
 
 const LEGACY_PHASES = [
-  ['Operating process', 'Build a repeatable premarket, trading, and post-session routine.'],
-  ['Market context', 'Classify trend, range, breakout, reversal, and transition conditions.'],
+  [
+    'Operating process',
+    'Build a repeatable premarket, trading, and post-session routine.',
+  ],
+  [
+    'Market context',
+    'Classify trend, range, breakout, reversal, and transition conditions.',
+  ],
   ['Primary setup', 'Specialize in repeatable primary setups.'],
-  ['Execution and management', 'Execute valid setups and manage them according to the written plan.'],
-  ['Ranges and failed breakouts', 'Recognize range transitions and failed breakouts.'],
+  [
+    'Execution and management',
+    'Execute valid setups and manage them according to the written plan.',
+  ],
+  [
+    'Ranges and failed breakouts',
+    'Recognize range transitions and failed breakouts.',
+  ],
   ['The open', 'Study opening reversals and breakouts.'],
-  ['Evaluation readiness', 'Demonstrate stable execution, risk compliance, and journaling.'],
-  ['Professional development', 'Expand complexity only after the core process is repeatable.'],
+  [
+    'Evaluation readiness',
+    'Demonstrate stable execution, risk compliance, and journaling.',
+  ],
+  [
+    'Professional development',
+    'Expand complexity only after the core process is repeatable.',
+  ],
 ];
 
 async function ensureMultiplePlanIndex() {
@@ -64,7 +87,15 @@ async function ensureMultiplePlanIndex() {
 }
 
 async function normalizeLegacyPlan(req, plan) {
-  if (plan.name) return plan;
+  if (plan.name) {
+    return {
+      ...plan,
+      phases: (plan.phases || []).map((phase) => ({
+        ...phase,
+        status: phase.status === 'locked' ? 'upcoming' : phase.status,
+      })),
+    };
+  }
   const legacy = plan.legacyPhases || plan.phases || [];
   const current = plan.legacyCurrentPhase || plan.currentPhase || 1;
   const phases = LEGACY_PHASES.map(([title, description], index) => {
@@ -108,13 +139,19 @@ async function normalizeLegacyPlan(req, plan) {
 
 export async function listDevelopmentPlans(req, res) {
   await ensureMultiplePlanIndex();
-  const existing = await DevelopmentPlan.find(ownedFilter(req)).sort({ active: -1, createdAt: -1 }).lean();
-  const plans = await Promise.all(existing.map((plan) => normalizeLegacyPlan(req, plan)));
+  const existing = await DevelopmentPlan.find(ownedFilter(req))
+    .sort({ active: -1, createdAt: -1 })
+    .lean();
+  const plans = await Promise.all(
+    existing.map((plan) => normalizeLegacyPlan(req, plan))
+  );
   res.json(plans);
 }
 
 export async function getDevelopmentPlan(req, res) {
-  let plan = await DevelopmentPlan.findOne(ownedFilter(req, { _id: req.params.id })).lean();
+  let plan = await DevelopmentPlan.findOne(
+    ownedFilter(req, { _id: req.params.id })
+  ).lean();
   if (!plan) {
     res.status(404);
     throw new Error('Development plan not found');
@@ -127,10 +164,9 @@ export async function createDevelopmentPlan(req, res) {
   await ensureMultiplePlanIndex();
   const value = planSchema.parse(req.body);
   if (value.active) {
-    await DevelopmentPlan.updateMany(
-      ownedFilter(req, { active: true }),
-      { $set: { active: false } }
-    );
+    await DevelopmentPlan.updateMany(ownedFilter(req, { active: true }), {
+      $set: { active: false },
+    });
   }
   const plan = await DevelopmentPlan.create(ownedPayload(req, value));
   const currentPhase = plan.phases.find((phase) => phase.status === 'current');
@@ -184,12 +220,16 @@ export async function archiveDevelopmentPlan(req, res) {
 }
 
 export async function saveDevelopmentPlan(req, res) {
-  const existing = await DevelopmentPlan.findOne(ownedFilter(req)).sort({ createdAt: 1 }).lean();
+  const existing = await DevelopmentPlan.findOne(ownedFilter(req))
+    .sort({ createdAt: 1 })
+    .lean();
   if (existing) {
     const normalized = await normalizeLegacyPlan(req, existing);
     const legacyPhases = Array.isArray(req.body?.phases) ? req.body.phases : [];
     const phases = (normalized.phases || []).map((phase, index) => {
-      const legacy = legacyPhases.find((item) => item.phaseNumber === index + 1);
+      const legacy = legacyPhases.find(
+        (item) => item.phaseNumber === index + 1
+      );
       if (!legacy) return phase;
       return {
         ...phase,

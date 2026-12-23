@@ -12,13 +12,23 @@ export const EXECUTION_CHECKLIST_ITEMS = [
 ];
 
 export default function ExecutionChecklist({ value, onChange }) {
-  const completed = EXECUTION_CHECKLIST_ITEMS.filter(([key]) => value[key]).length;
+  const completed = EXECUTION_CHECKLIST_ITEMS.filter(
+    ([key]) => value[key]
+  ).length;
 
   return (
     <Box>
-      <Typography variant='subtitle2'>IPDE execution checklist ({completed}/{EXECUTION_CHECKLIST_ITEMS.length})</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5, mb: 1 }}>
-        Identify context, predict the scenario, decide risk, and execute the planned trade.
+      <Typography variant='subtitle2'>
+        IPDE execution checklist ({completed}/{EXECUTION_CHECKLIST_ITEMS.length}
+        )
+      </Typography>
+      <Typography
+        variant='body2'
+        color='text.secondary'
+        sx={{ mt: 0.5, mb: 1 }}
+      >
+        Identify context, predict the scenario, decide risk, and execute the
+        planned trade.
       </Typography>
       <Box sx={{ display: 'grid' }}>
         {EXECUTION_CHECKLIST_ITEMS.map(([key, phase, label]) => (
@@ -27,10 +37,24 @@ export default function ExecutionChecklist({ value, onChange }) {
             control={
               <Checkbox
                 checked={!!value[key]}
-                onChange={(event) => onChange({ ...value, [key]: event.target.checked })}
+                onChange={(event) =>
+                  onChange({ ...value, [key]: event.target.checked })
+                }
               />
             }
-            label={<><Typography component='span' variant='caption' color='primary.main' sx={{ mr: 1 }}>{phase}</Typography>{label}</>}
+            label={
+              <>
+                <Typography
+                  component='span'
+                  variant='caption'
+                  color='primary.main'
+                  sx={{ mr: 1 }}
+                >
+                  {phase}
+                </Typography>
+                {label}
+              </>
+            }
           />
         ))}
       </Box>

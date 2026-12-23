@@ -143,9 +143,13 @@ test('methodology keeps review inline and provides an explicit close action', as
     name: /Opening range/,
   });
   expect(selected).toHaveAttribute('aria-expanded', 'true');
-  expect(screen.getByRole('region', { name: 'Review knowledge' })).toBeVisible();
+  expect(
+    screen.getByRole('region', { name: 'Review knowledge' })
+  ).toBeVisible();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Close knowledge review' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Close knowledge review' })
+  );
 
   await waitFor(() =>
     expect(selected).toHaveAttribute('aria-expanded', 'false')

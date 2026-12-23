@@ -202,12 +202,15 @@ export default function ReplayWorkspace({ trainingTradeId = '' }) {
   const exerciseComplete = Boolean(
     view?.complete && decisions.length > 0 && reviewComplete
   );
+  const viewId = view?.id;
+  const viewReview = view?.review;
+  const viewAssignmentStatus = view?.training?.assignmentStatus;
 
   useEffect(() => {
-    if (!view) return;
-    setReview({ ...EMPTY_REVIEW, ...(view.review || {}) });
-    setAssignmentStatus(view.training?.assignmentStatus || 'assigned');
-  }, [view?.id]);
+    if (!viewId) return;
+    setReview({ ...EMPTY_REVIEW, ...(viewReview || {}) });
+    setAssignmentStatus(viewAssignmentStatus || 'assigned');
+  }, [viewId, viewReview, viewAssignmentStatus]);
 
   async function saveReview() {
     if (!view) return;
@@ -785,7 +788,10 @@ export default function ReplayWorkspace({ trainingTradeId = '' }) {
                       setTool(event.target.value);
                       setAnchor(null);
                     }}
-                    sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 140 } }}
+                    sx={{
+                      width: { xs: '100%', sm: 'auto' },
+                      minWidth: { sm: 140 },
+                    }}
                   >
                     {[
                       ['none', 'Select'],
@@ -933,20 +939,153 @@ export default function ReplayWorkspace({ trainingTradeId = '' }) {
               description='Timed replay work is complete after the market is finished, a decision is recorded, and the performance review is saved.'
             />
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={6} md={3}><MetricCard label='Bars reviewed' value={`${Math.max(0, view.cursor + 1)} / ${view.barCount}`} /></Grid>
-              <Grid item xs={6} md={3}><MetricCard label='Decisions' value={decisions.length} /></Grid>
-              <Grid item xs={6} md={3}><MetricCard label='Review fields' value={`${Object.values(review).filter((value) => value !== null && String(value).trim() !== '').length} / 6`} /></Grid>
-              <Grid item xs={6} md={3}><MetricCard label='Completion' value={exerciseComplete ? 'Complete' : 'In progress'} /></Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard
+                  label='Bars reviewed'
+                  value={`${Math.max(0, view.cursor + 1)} / ${view.barCount}`}
+                />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard label='Decisions' value={decisions.length} />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard
+                  label='Review fields'
+                  value={`${Object.values(review).filter((value) => value !== null && String(value).trim() !== '').length} / 6`}
+                />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MetricCard
+                  label='Completion'
+                  value={exerciseComplete ? 'Complete' : 'In progress'}
+                />
+              </Grid>
             </Grid>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={6}><TextField fullWidth label='Context classification' value={review.contextClassification} onChange={(event) => setReview((current) => ({ ...current, contextClassification: event.target.value }))} /></Grid>
-              <Grid item xs={12} md={6}><TextField fullWidth label='Setup classification' value={review.setupClassification} onChange={(event) => setReview((current) => ({ ...current, setupClassification: event.target.value }))} /></Grid>
-              <Grid item xs={12} md={6}><TextField fullWidth multiline minRows={2} label='Decision quality' value={review.decisionQuality} onChange={(event) => setReview((current) => ({ ...current, decisionQuality: event.target.value }))} /></Grid>
-              <Grid item xs={12} md={6}><TextField fullWidth select label='Exercise status' value={assignmentStatus} onChange={(event) => setAssignmentStatus(event.target.value)}><MenuItem value='assigned'>Assigned</MenuItem><MenuItem value='in-progress'>In progress</MenuItem><MenuItem value='complete'>Complete</MenuItem></TextField></Grid>
-              <Grid item xs={12}><TextField fullWidth multiline minRows={2} label='Outcome review' value={review.outcomeReview} onChange={(event) => setReview((current) => ({ ...current, outcomeReview: event.target.value }))} /></Grid>
-              <Grid item xs={12}><TextField fullWidth multiline minRows={2} label='Lessons learned' value={review.lessonsLearned} onChange={(event) => setReview((current) => ({ ...current, lessonsLearned: event.target.value }))} /></Grid>
-              <Grid item xs={12} md={6}><TextField fullWidth select label='Exercise rating' value={review.rating ?? ''} onChange={(event) => setReview((current) => ({ ...current, rating: event.target.value === '' ? null : Number(event.target.value) }))}><MenuItem value=''>Not rated</MenuItem>{[1, 2, 3, 4, 5].map((value) => <MenuItem key={value} value={value}>{value} / 5</MenuItem>)}</TextField></Grid>
-              <Grid item xs={12} md={6}><Button fullWidth variant='contained' sx={{ height: '100%', minHeight: 48 }} disabled={busy || !view.complete || !decisions.length || !reviewComplete} onClick={saveReview}>Save performance review</Button></Grid>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  fullWidth
+                  label='Context classification'
+                  value={review.contextClassification}
+                  onChange={(event) =>
+                    setReview((current) => ({
+                      ...current,
+                      contextClassification: event.target.value,
+                    }))
+                  }
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  fullWidth
+                  label='Setup classification'
+                  value={review.setupClassification}
+                  onChange={(event) =>
+                    setReview((current) => ({
+                      ...current,
+                      setupClassification: event.target.value,
+                    }))
+                  }
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  label='Decision quality'
+                  value={review.decisionQuality}
+                  onChange={(event) =>
+                    setReview((current) => ({
+                      ...current,
+                      decisionQuality: event.target.value,
+                    }))
+                  }
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  fullWidth
+                  select
+                  label='Exercise status'
+                  value={assignmentStatus}
+                  onChange={(event) => setAssignmentStatus(event.target.value)}
+                >
+                  <MenuItem value='assigned'>Assigned</MenuItem>
+                  <MenuItem value='in-progress'>In progress</MenuItem>
+                  <MenuItem value='complete'>Complete</MenuItem>
+                </TextField>
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  label='Outcome review'
+                  value={review.outcomeReview}
+                  onChange={(event) =>
+                    setReview((current) => ({
+                      ...current,
+                      outcomeReview: event.target.value,
+                    }))
+                  }
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  label='Lessons learned'
+                  value={review.lessonsLearned}
+                  onChange={(event) =>
+                    setReview((current) => ({
+                      ...current,
+                      lessonsLearned: event.target.value,
+                    }))
+                  }
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  fullWidth
+                  select
+                  label='Exercise rating'
+                  value={review.rating ?? ''}
+                  onChange={(event) =>
+                    setReview((current) => ({
+                      ...current,
+                      rating:
+                        event.target.value === ''
+                          ? null
+                          : Number(event.target.value),
+                    }))
+                  }
+                >
+                  <MenuItem value=''>Not rated</MenuItem>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <MenuItem key={value} value={value}>
+                      {value} / 5
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Button
+                  fullWidth
+                  variant='contained'
+                  sx={{ height: '100%', minHeight: 48 }}
+                  disabled={
+                    busy ||
+                    !view.complete ||
+                    !decisions.length ||
+                    !reviewComplete
+                  }
+                  onClick={saveReview}
+                >
+                  Save performance review
+                </Button>
+              </Grid>
             </Grid>
           </Panel>
           {view.comparison !== null && (

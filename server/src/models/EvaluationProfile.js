@@ -28,7 +28,12 @@ const checklistSchema = new Schema(
 
 const evaluationProfileSchema = new Schema(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     accountId: { type: Schema.Types.ObjectId, ref: 'Account', default: null },
     name: { type: String, required: true, trim: true, maxlength: 80 },
     active: { type: Boolean, default: true },
@@ -39,6 +44,9 @@ const evaluationProfileSchema = new Schema(
   { timestamps: true }
 );
 
-evaluationProfileSchema.index({ userId: 1, accountId: 1, name: 1 }, { unique: true });
+evaluationProfileSchema.index(
+  { userId: 1, accountId: 1, name: 1 },
+  { unique: true }
+);
 
 export default mongoose.model('EvaluationProfile', evaluationProfileSchema);

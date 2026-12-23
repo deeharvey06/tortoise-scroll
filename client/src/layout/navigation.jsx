@@ -33,13 +33,21 @@ export const NAVIGATION_GROUPS = [
       { to: routes.accounts, label: 'Accounts', icon: AccountsIcon },
       { to: routes.calendar, label: 'Calendar', icon: CalendarIcon },
       { to: routes.journal, label: 'The Scroll', icon: JournalIcon },
-      { to: routes.dailyProcess, label: 'Daily Process', icon: DailyProcessIcon },
+      {
+        to: routes.dailyProcess,
+        label: 'Daily Process',
+        icon: DailyProcessIcon,
+      },
     ],
   },
   {
     label: 'Edge',
     items: [
-      { to: routes.developmentPlan, label: 'Development Plan', icon: DevelopmentIcon },
+      {
+        to: routes.developmentPlan,
+        label: 'Development Plan',
+        icon: DevelopmentIcon,
+      },
       { to: routes.strategies, label: 'Strategies', icon: StrategyIcon },
       { to: routes.playbooks, label: 'Playbooks', icon: PlaybookIcon },
       { to: routes.reports, label: 'Reports', icon: ReportsIcon },
@@ -51,8 +59,18 @@ export const NAVIGATION_GROUPS = [
     items: [
       { to: routes.replay, label: 'Replay', icon: ReplayIcon },
       { to: routes.backtesting, label: 'Backtesting', icon: BacktestIcon },
-      { to: routes.setupLab, label: 'Setup Lab', icon: SetupLabIcon, feature: 'setupLab' },
-      { to: routes.evaluationReadiness, label: 'Evaluation Readiness', icon: ReadinessIcon, feature: 'evaluationReadiness' },
+      {
+        to: routes.setupLab,
+        label: 'Setup Lab',
+        icon: SetupLabIcon,
+        feature: 'setupLab',
+      },
+      {
+        to: routes.evaluationReadiness,
+        label: 'Evaluation Readiness',
+        icon: ReadinessIcon,
+        feature: 'evaluationReadiness',
+      },
       { to: routes.risk, label: 'Risk', icon: RiskIcon },
     ],
   },

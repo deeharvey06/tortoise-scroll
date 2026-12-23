@@ -79,5 +79,9 @@ test('trade schema provides a persisted execution checklist default', () => {
     riskDefined: false,
     managementPlanned: false,
   });
-  assert.deepEqual(result.hesitation, { occurred: false, seconds: null, reason: '' });
+  assert.deepEqual(result.hesitation, {
+    occurred: false,
+    seconds: null,
+    reason: '',
+  });
 });

@@ -25,7 +25,13 @@ const screenshotSchema = new mongoose.Schema(
 const journalEntrySchema = new mongoose.Schema(
   {
     sourceType: { type: String, enum: ['daily-process'], default: undefined },
-    sourceId: { type: mongoose.Schema.Types.ObjectId, ref: 'DailyProcess', default: undefined, index: true, sparse: true },
+    sourceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'DailyProcess',
+      default: undefined,
+      index: true,
+      sparse: true,
+    },
     preparation: { type: mongoose.Schema.Types.Mixed, default: undefined },
     chartReview: { type: chartReviewSchema, default: undefined },
     screenshots: { type: [screenshotSchema], default: [] },

@@ -16,7 +16,9 @@ vi.mock('@/services/tradeService', () => ({
 
 vi.mock('@/services/tagService', () => ({ fetchTags: vi.fn() }));
 vi.mock('@/pages/Knowledge/TradeMethodology', () => ({ default: () => null }));
-vi.mock('@/components/auth/RouteGuards', () => ({ RootOnly: ({ children }) => children }));
+vi.mock('@/components/auth/RouteGuards', () => ({
+  RootOnly: ({ children }) => children,
+}));
 
 const trade = {
   _id: 'trade-1',
@@ -35,8 +37,17 @@ const trade = {
   rMultiple: 1,
   holdingTimeSeconds: 3600,
   screenshots: [],
-  screenshotRequirements: { required: ['before-entry', 'after-exit'], uploaded: [], missing: ['before-entry', 'after-exit'], complete: false },
-  labels: { account: 'Test account', strategy: 'Test strategy', playbook: null },
+  screenshotRequirements: {
+    required: ['before-entry', 'after-exit'],
+    uploaded: [],
+    missing: ['before-entry', 'after-exit'],
+    complete: false,
+  },
+  labels: {
+    account: 'Test account',
+    strategy: 'Test strategy',
+    playbook: null,
+  },
   executionChecklist: {},
   hesitation: {},
 };
@@ -45,7 +56,9 @@ function renderPage() {
   return render(
     <ThemeProvider theme={createTheme()}>
       <MemoryRouter initialEntries={['/trades/trade-1']}>
-        <Routes><Route path='/trades/:id' element={<TradeDetailPage />} /></Routes>
+        <Routes>
+          <Route path='/trades/:id' element={<TradeDetailPage />} />
+        </Routes>
       </MemoryRouter>
     </ThemeProvider>
   );
@@ -60,15 +73,22 @@ describe('TradeDetailPage layout', () => {
     const flow = await screen.findByTestId('trade-detail-content-flow');
     expect(flow.querySelectorAll('.trade-detail-column')).toHaveLength(4);
     expect(flow.children).toHaveLength(2);
-    expect(flow.children[0].querySelectorAll('.trade-detail-column')).toHaveLength(2);
-    expect(flow.children[1].querySelectorAll('.trade-detail-column')).toHaveLength(2);
-    expect([...flow.querySelectorAll('[data-section]')].map((section) => section.dataset.section)).toEqual([
-      'execution',
-      'journal',
-      'context',
-      'process',
-    ]);
-    expect([...flow.querySelectorAll('[data-section]')].map((section) => getComputedStyle(section).order)).toEqual(['1', '3', '2', '4']);
+    expect(
+      flow.children[0].querySelectorAll('.trade-detail-column')
+    ).toHaveLength(2);
+    expect(
+      flow.children[1].querySelectorAll('.trade-detail-column')
+    ).toHaveLength(2);
+    expect(
+      [...flow.querySelectorAll('[data-section]')].map(
+        (section) => section.dataset.section
+      )
+    ).toEqual(['execution', 'journal', 'context', 'process']);
+    expect(
+      [...flow.querySelectorAll('[data-section]')].map(
+        (section) => getComputedStyle(section).order
+      )
+    ).toEqual(['1', '3', '2', '4']);
     expect(flow).toHaveTextContent('Order and fill record');
     expect(flow).toHaveTextContent('Trade classification');
     expect(flow).toHaveTextContent('Decision record');

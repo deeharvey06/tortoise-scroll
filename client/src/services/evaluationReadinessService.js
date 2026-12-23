@@ -1,7 +1,9 @@
 import api from '@/services/api';
 
 export async function fetchEvaluationReadiness(accountId) {
-  const { data } = await api.get('/evaluation-readiness', { params: accountId ? { accountId } : {} });
+  const { data } = await api.get('/evaluation-readiness', {
+    params: accountId ? { accountId } : {},
+  });
   return data;
 }
 

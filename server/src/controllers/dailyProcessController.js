@@ -56,7 +56,13 @@ function completionFor(value) {
   const postmarket = Object.values(value.postmarket).every(
     (item) => item.trim().length > 0
   );
-  return { premarket, rulesOfEngagement, riskControls, postmarket, complete: premarket && rulesOfEngagement && riskControls && postmarket };
+  return {
+    premarket,
+    rulesOfEngagement,
+    riskControls,
+    postmarket,
+    complete: premarket && rulesOfEngagement && riskControls && postmarket,
+  };
 }
 
 const emptyProcess = (date) => ({
@@ -93,28 +99,45 @@ const emptyProcess = (date) => ({
     whatWentWrong: '',
     oneImprovement: '',
   },
-  completion: { premarket: false, rulesOfEngagement: false, riskControls: false, postmarket: false, complete: false },
+  completion: {
+    premarket: false,
+    rulesOfEngagement: false,
+    riskControls: false,
+    postmarket: false,
+    complete: false,
+  },
 });
 
 export async function getDailyProcess(req, res) {
-  const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query.date);
+  const date = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .parse(req.query.date);
   const record = await DailyProcess.findOne(ownedFilter(req, { date })).lean();
   if (!record) return res.json(emptyProcess(date));
-  res.json({ ...record, completion: record.completion || completionFor(record) });
+  res.json({
+    ...record,
+    completion: record.completion || completionFor(record),
+  });
 }
 
 export async function saveDailyProcess(req, res) {
   const value = processSchema.parse(req.body);
   let accountId = null;
   if (value.accountId) {
-    const account = await Account.findOne(ownedFilter(req, { _id: value.accountId }));
+    const account = await Account.findOne(
+      ownedFilter(req, { _id: value.accountId })
+    );
     if (!account) {
       res.status(404);
       throw new Error('Account not found');
     }
     accountId = account._id;
   }
-  const dashboard = await computeRiskDashboard(accountId ? String(accountId) : null, req.user.id);
+  const dashboard = await computeRiskDashboard(
+    accountId ? String(accountId) : null,
+    req.user.id
+  );
   const { accountId: _ignored, ...process } = value;
   const record = await DailyProcess.findOneAndUpdate(
     ownedFilter(req, { date: value.date }),

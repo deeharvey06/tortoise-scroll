@@ -150,8 +150,21 @@ function RiskDashboard({ accountId }) {
           : 'Showing global limits and exposure across all accounts. Select an account for account-specific controls.'
       }
       actions={
-        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <Button component={RouterLink} to={routes.dailyProcess} variant='outlined' size='small'>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <Button
+            component={RouterLink}
+            to={routes.dailyProcess}
+            variant='outlined'
+            size='small'
+          >
             Daily process
           </Button>
           {dashboard ? (
@@ -195,7 +208,6 @@ function RiskDashboard({ accountId }) {
     dailyLimit == null
       ? null
       : Math.max(0, Math.abs(dailyLimit) - dailyLossUsed);
-  const hasWarnings = dashboard?.warnings?.length > 0;
   const visibleWarnings = (dashboard?.warnings ?? []).filter(
     (warning) => !dismissedWarnings.has(warning)
   );

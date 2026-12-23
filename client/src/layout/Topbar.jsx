@@ -16,7 +16,30 @@ import GlobalSearch from '@/components/GlobalSearch';
 import PrivacyModeToggle from '@/components/PrivacyModeToggle';
 import { useTranslation } from 'react-i18next';
 
-const titleKeys = { Dashboard: 'pages.dashboard', 'Accounts & Instruments': 'pages.accounts', Calendar: 'pages.calendar', 'The Scroll': 'pages.journal', 'Development Plan': 'pages.developmentPlan', 'Daily Process': 'pages.dailyProcess', Strategies: 'pages.strategies', Playbooks: 'pages.playbooks', Reports: 'pages.reports', Analytics: 'pages.analytics', Replay: 'pages.replay', Backtesting: 'pages.backtesting', 'Setup Lab': 'pages.setupLab', 'Evaluation Readiness': 'pages.evaluationReadiness', Risk: 'pages.risk', 'Tortoise AI': 'pages.aiPartner', Import: 'pages.import', Settings: 'pages.settings', 'Account & Security': 'pages.security', Administration: 'pages.administration', 'Trade Detail': 'pages.tradeDetail', Trades: 'pages.trades' };
+const titleKeys = {
+  Dashboard: 'pages.dashboard',
+  'Accounts & Instruments': 'pages.accounts',
+  Calendar: 'pages.calendar',
+  'The Scroll': 'pages.journal',
+  'Development Plan': 'pages.developmentPlan',
+  'Daily Process': 'pages.dailyProcess',
+  Strategies: 'pages.strategies',
+  Playbooks: 'pages.playbooks',
+  Reports: 'pages.reports',
+  Analytics: 'pages.analytics',
+  Replay: 'pages.replay',
+  Backtesting: 'pages.backtesting',
+  'Setup Lab': 'pages.setupLab',
+  'Evaluation Readiness': 'pages.evaluationReadiness',
+  Risk: 'pages.risk',
+  'Tortoise AI': 'pages.aiPartner',
+  Import: 'pages.import',
+  Settings: 'pages.settings',
+  'Account & Security': 'pages.security',
+  Administration: 'pages.administration',
+  'Trade Detail': 'pages.tradeDetail',
+  Trades: 'pages.trades',
+};
 
 export default function Topbar({ mobile = false, onOpenNavigation }) {
   const { status, label: statusLabel } = useApiHealth();
@@ -78,7 +101,9 @@ export default function Topbar({ mobile = false, onOpenNavigation }) {
                 textOverflow: 'ellipsis',
               }}
             >
-              {t(titleKeys[routeTitle] || routeTitle, { defaultValue: routeTitle })}
+              {t(titleKeys[routeTitle] || routeTitle, {
+                defaultValue: routeTitle,
+              })}
             </Typography>
           </Box>
         </Box>
@@ -92,28 +117,30 @@ export default function Topbar({ mobile = false, onOpenNavigation }) {
           }}
         >
           <Tooltip title={statusLabel}>
-            <StatusBadge
-              label={mobile ? '' : statusLabel}
-              tone={
-                status === 'online'
-                  ? 'positive'
-                  : status === 'offline'
-                    ? 'negative'
-                    : 'neutral'
-              }
-              sx={{
-                minWidth: mobile ? 24 : undefined,
-                '& .MuiChip-label': { display: mobile ? 'none' : 'block' },
-                '&::before': {
-                  content: '""',
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  bgcolor: 'currentColor',
-                  ml: mobile ? 0 : 2,
-                },
-              }}
-            />
+            <span>
+              <StatusBadge
+                label={mobile ? '' : statusLabel}
+                tone={
+                  status === 'online'
+                    ? 'positive'
+                    : status === 'offline'
+                      ? 'negative'
+                      : 'neutral'
+                }
+                sx={{
+                  minWidth: mobile ? 24 : undefined,
+                  '& .MuiChip-label': { display: mobile ? 'none' : 'block' },
+                  '&::before': {
+                    content: '""',
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    bgcolor: 'currentColor',
+                    ml: mobile ? 0 : 2,
+                  },
+                }}
+              />
+            </span>
           </Tooltip>
           <GlobalSearch />
           <PrivacyModeToggle compact={mobile} />

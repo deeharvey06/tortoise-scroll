@@ -56,7 +56,11 @@ const replayRunSchema = new Schema(
     training: {
       type: { type: String, enum: ['missed-trade', 'general'] },
       sourceTradeId: { type: Schema.Types.ObjectId, ref: 'Trade' },
-      assignmentStatus: { type: String, enum: ['assigned', 'in-progress', 'complete'], default: 'assigned' },
+      assignmentStatus: {
+        type: String,
+        enum: ['assigned', 'in-progress', 'complete'],
+        default: 'assigned',
+      },
       assignedAt: { type: Date, default: Date.now },
       completedAt: { type: Date, default: null },
     },

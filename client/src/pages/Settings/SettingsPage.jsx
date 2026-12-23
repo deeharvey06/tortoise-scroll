@@ -58,9 +58,15 @@ function GeneralTab({ settings, onSave, saving, accounts }) {
             fullWidth
             size='small'
             value={form.language || 'en-US'}
-            onChange={(e) => setForm((f) => ({ ...f, language: e.target.value }))}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, language: e.target.value }))
+            }
           >
-            {LANGUAGE_OPTIONS.map((option) => <MenuItem key={option.value} value={option.value}>{t(option.key, { lng: 'en-US' })}</MenuItem>)}
+            {LANGUAGE_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {t(option.key, { lng: 'en-US' })}
+              </MenuItem>
+            ))}
           </TextField>
         </Grid>
         <Grid item xs={12} sm={6}>
@@ -73,7 +79,11 @@ function GeneralTab({ settings, onSave, saving, accounts }) {
             value={form.locale || form.language || 'en-US'}
             onChange={(e) => setForm((f) => ({ ...f, locale: e.target.value }))}
           >
-            {LANGUAGE_OPTIONS.map((option) => <MenuItem key={option.value} value={option.value}>{t(option.key, { lng: 'en-US' })}</MenuItem>)}
+            {LANGUAGE_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {t(option.key, { lng: 'en-US' })}
+              </MenuItem>
+            ))}
           </TextField>
         </Grid>
         <Grid item xs={12} sm={6}>
@@ -95,7 +105,9 @@ function GeneralTab({ settings, onSave, saving, accounts }) {
             fullWidth
             size='small'
             value={form.timeFormat || '12h'}
-            onChange={(e) => setForm((f) => ({ ...f, timeFormat: e.target.value }))}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, timeFormat: e.target.value }))
+            }
           >
             <MenuItem value='12h'>12-hour</MenuItem>
             <MenuItem value='24h'>24-hour</MenuItem>

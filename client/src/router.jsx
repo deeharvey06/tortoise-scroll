@@ -43,8 +43,12 @@ const AccountsPage = lazy(() => import('@/pages/Accounts/AccountsPage'));
 const TradeDetailPage = lazy(() => import('@/pages/Trades/TradeDetailPage'));
 const CalendarPage = lazy(() => import('@/pages/Calendar/CalendarPage'));
 const KnowledgePage = lazy(() => import('@/pages/Knowledge/KnowledgePage'));
-const DevelopmentPlanPage = lazy(() => import('@/pages/DevelopmentPlan/DevelopmentPlanPage'));
-const DailyProcessPage = lazy(() => import('@/pages/DailyProcess/DailyProcessPage'));
+const DevelopmentPlanPage = lazy(
+  () => import('@/pages/DevelopmentPlan/DevelopmentPlanPage')
+);
+const DailyProcessPage = lazy(
+  () => import('@/pages/DailyProcess/DailyProcessPage')
+);
 const JournalPage = lazy(() => import('@/pages/Journal/JournalPage'));
 const StrategiesPage = lazy(() => import('@/pages/Strategies/StrategiesPage'));
 const PlaybooksPage = lazy(() => import('@/pages/Playbooks/PlaybooksPage'));
@@ -55,7 +59,9 @@ const BacktestingPage = lazy(
   () => import('@/pages/Backtesting/BacktestingPage')
 );
 const SetupLabPage = lazy(() => import('@/pages/SetupLab/SetupLabPage'));
-const EvaluationReadinessPage = lazy(() => import('@/pages/EvaluationReadiness/EvaluationReadinessPage'));
+const EvaluationReadinessPage = lazy(
+  () => import('@/pages/EvaluationReadiness/EvaluationReadinessPage')
+);
 
 const AiPartnerPage = lazy(() => import('@/pages/AiPartner/AiPartnerPage'));
 const RiskPage = lazy(() => import('@/pages/Risk/RiskPage'));
@@ -156,18 +162,42 @@ export function createRouter() {
           { path: routes.journal, element: withSuspense(JournalPage) },
           {
             path: routes.knowledge,
-            element: <FeatureRoute feature='knowledge'>{withSuspense(KnowledgePage)}</FeatureRoute>,
+            element: (
+              <FeatureRoute feature='knowledge'>
+                {withSuspense(KnowledgePage)}
+              </FeatureRoute>
+            ),
           },
-          { path: routes.developmentPlan, element: withSuspense(DevelopmentPlanPage) },
-          { path: routes.dailyProcess, element: withSuspense(DailyProcessPage) },
+          {
+            path: routes.developmentPlan,
+            element: withSuspense(DevelopmentPlanPage),
+          },
+          {
+            path: routes.dailyProcess,
+            element: withSuspense(DailyProcessPage),
+          },
           { path: routes.strategies, element: withSuspense(StrategiesPage) },
           { path: routes.playbooks, element: withSuspense(PlaybooksPage) },
           { path: routes.reports, element: withSuspense(ReportsPage) },
           { path: routes.analytics, element: withSuspense(AnalyticsPage) },
           { path: routes.replay, element: withSuspense(ReplayPage) },
           { path: routes.backtesting, element: withSuspense(BacktestingPage) },
-          { path: routes.setupLab, element: <FeatureRoute feature='setupLab'>{withSuspense(SetupLabPage)}</FeatureRoute> },
-          { path: routes.evaluationReadiness, element: <FeatureRoute feature='evaluationReadiness'>{withSuspense(EvaluationReadinessPage)}</FeatureRoute> },
+          {
+            path: routes.setupLab,
+            element: (
+              <FeatureRoute feature='setupLab'>
+                {withSuspense(SetupLabPage)}
+              </FeatureRoute>
+            ),
+          },
+          {
+            path: routes.evaluationReadiness,
+            element: (
+              <FeatureRoute feature='evaluationReadiness'>
+                {withSuspense(EvaluationReadinessPage)}
+              </FeatureRoute>
+            ),
+          },
           { path: routes.aiPartner, element: withSuspense(AiPartnerPage) },
           { path: routes.risk, element: withSuspense(RiskPage) },
           { path: routes.import, element: withSuspense(ImportPage) },
@@ -176,7 +206,9 @@ export function createRouter() {
           {
             path: routes.administration,
             element: (
-              <FeatureRoute feature='administration'>{withSuspense(AdministrationPage)}</FeatureRoute>
+              <FeatureRoute feature='administration'>
+                {withSuspense(AdministrationPage)}
+              </FeatureRoute>
             ),
           },
         ],

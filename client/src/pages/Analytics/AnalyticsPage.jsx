@@ -87,7 +87,10 @@ export default function AnalyticsPage() {
               <BreakdownTable title='P&L by session' rows={data.bySession} />
             </Grid>
             <Grid item xs={12} md={6}>
-              <BreakdownTable title='P&L by direction' rows={data.byDirection} />
+              <BreakdownTable
+                title='P&L by direction'
+                rows={data.byDirection}
+              />
             </Grid>
             <Grid item xs={12} md={6}>
               <BreakdownTable
@@ -96,7 +99,10 @@ export default function AnalyticsPage() {
               />
             </Grid>
             <Grid item xs={12} md={6}>
-              <BreakdownTable title='P&L by hour (entry, UTC)' rows={data.byHour} />
+              <BreakdownTable
+                title='P&L by hour (entry, UTC)'
+                rows={data.byHour}
+              />
             </Grid>
           </Grid>
           <RootOnly>

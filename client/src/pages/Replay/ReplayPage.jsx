@@ -40,12 +40,17 @@ export default function ReplayPage() {
           <MissedTradeQueue />
           {missedTraining && (
             <Alert severity='info' sx={{ mb: 3 }}>
-              Missed-trade drill{trainingTradeId ? ` · ${trainingTradeId}` : ''}: use blind replay to identify context, predict the next move, commit to Long, Short, or Wait, then review the outcome only after the decision.
+              Missed-trade drill{trainingTradeId ? ` · ${trainingTradeId}` : ''}
+              : use blind replay to identify context, predict the next move,
+              commit to Long, Short, or Wait, then review the outcome only after
+              the decision.
             </Alert>
           )}
           <ReplayWorkspace trainingTradeId={trainingTradeId} />
         </>
-      ) : <TradeReviewPage />}
+      ) : (
+        <TradeReviewPage />
+      )}
     </Box>
   );
 }

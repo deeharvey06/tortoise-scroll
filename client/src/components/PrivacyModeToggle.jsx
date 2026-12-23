@@ -20,7 +20,11 @@ export default function PrivacyModeToggle({ compact = false }) {
           onClick={togglePrivacyMode}
           color={privacyMode ? 'primary' : 'default'}
         >
-          {privacyMode ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+          {privacyMode ? (
+            <VisibilityOffOutlinedIcon />
+          ) : (
+            <VisibilityOutlinedIcon />
+          )}
         </IconButton>
       </Tooltip>
       {privacyMode && !compact && (

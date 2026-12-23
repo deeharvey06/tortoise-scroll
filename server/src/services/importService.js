@@ -49,7 +49,9 @@ export async function previewImport(
     });
     let duplicates = 0;
     if (accountId && userId && parsed.normalized.length) {
-      const executionKeys = parsed.normalized.map((execution) => execution.executionKey);
+      const executionKeys = parsed.normalized.map(
+        (execution) => execution.executionKey
+      );
       const existing = await BrokerExecution.find({
         userId,
         accountId,
